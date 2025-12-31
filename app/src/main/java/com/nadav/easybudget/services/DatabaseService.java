@@ -1,0 +1,456 @@
+package com.nadav.easybudget.services;
+
+import android.util.Log;
+import com.nadav.easybudget.model.Alert;
+
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.*;
+import com.nadav.easybudget.model.Expense;
+import com.nadav.easybudget.model.Goal;
+import com.nadav.easybudget.model.Income;
+import com.nadav.easybudget.model.User;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+public class DatabaseService {
+
+    private static final String TAG = "DatabaseService";
+
+    private static final String USERS_PATH    = "users";
+    private static final String INCOMES_PATH  = "incomes";
+    private static final String EXPENSES_PATH = "expenses";
+    private static final String GOALS_PATH    = "goals";
+
+    public interface DatabaseCallback<T> {
+        void onCompleted(T object);
+        void onFailed(Exception e);
+    }
+
+    private static DatabaseService instance;
+    private final DatabaseReference databaseReference;
+
+    private DatabaseService() {
+        databaseReference = FirebaseDatabase.getInstance().getReference();
+    }
+
+    public static DatabaseService getInstance() {
+        if (instance == null) instance = new DatabaseService();
+        return instance;
+    }
+
+    // -------------------------------------------------
+    // Generic helpers
+    // -------------------------------------------------
+
+    private DatabaseReference readData(@NonNull String path) {
+        return databaseReference.child(path);
+    }
+
+    private void writeData(String path, Object data, @Nullable DatabaseCallback<Void> callback) {
+        readData(path).setValue(data).addOnCompleteListener(task -> {
+            if (task.isSuccessful()) {
+                if (callback != null) callback.onCompleted(null);
+            } else {
+                if (callback != null) callback.onFailed(task.getException());
+            }
+        });
+    }
+
+    private void deleteData(String path, @Nullable DatabaseCallback<Void> callback) {
+        readData(path).removeValue().addOnCompleteListener(task -> {
+            if (callback == null) return;
+            if (task.isSuccessful()) callback.onCompleted(null);
+            else callback.onFailed(task.getException());
+        });
+    }
+
+    private <T> void getData(String path, Class<T> clazz, DatabaseCallback<T> callback) {
+        readData(path).get().addOnCompleteListener(task -> {
+            if (!task.isSuccessful()) {
+                callback.onFailed(task.getException());
+                return;
+            }
+            callback.onCompleted(task.getResult().getValue(clazz));
+        });
+    }
+
+
+    private <T> void getDataList(String path, Class<T> clazz, DatabaseCallback<List<T>> callback) {
+        readData(path).get().addOnCompleteListener(task -> {
+            if (!task.isSuccessful()) {
+                callback.onFailed(task.getException());
+                return;
+            }
+
+            List<T> list = new ArrayList<>();
+            for (DataSnapshot ds : task.getResult().getChildren()) {
+                T t = ds.getValue(clazz);
+                if (t != null) {
+                    list.add(t);
+                }
+            }
+
+            callback.onCompleted(list);
+        });
+    }
+
+    // -------------------------------------------------
+    // USER SECTION
+    // -------------------------------------------------
+
+    /**
+     * CREATE USER (with FirebaseAuth)
+     */
+    public void createNewUser(@NonNull User user, @Nullable DatabaseCallback<String> callback) {
+        FirebaseAuth mAuth = FirebaseAuth.getInstance();
+
+        mAuth.createUserWithEmailAndPassword(user.getEmail(), user.getPassword())
+                .addOnCompleteListener(task -> {
+
+                    if (!task.isSuccessful()) {
+                        if (callback != null)
+                            callback.onFailed(task.getException());
+                        return;
+                    }
+
+                    String uid = Objects.requireNonNull(mAuth.getCurrentUser()).getUid();
+                    user.setUid(uid);
+
+                    writeData(USERS_PATH + "/" + uid, user, new DatabaseCallback<Void>() {
+                        @Override
+                        public void onCompleted(Void object) {
+                            if (callback != null) callback.onCompleted(uid);
+                        }
+
+                        @Override
+                        public void onFailed(Exception e) {
+                            if (callback != null) callback.onFailed(e);
+                        }
+                    });
+                });
+    }
+
+    /**
+     * LOGIN (if תרצה להשתמש במקום מה שיש ב-login activity)
+     */
+    public void loginUser(@NonNull String email, @NonNull String password,
+                          @Nullable DatabaseCallback<String> callback) {
+
+        FirebaseAuth mAuth = FirebaseAuth.getInstance();
+
+        mAuth.signInWithEmailAndPassword(email, password)
+                .addOnCompleteListener(task -> {
+
+                    if (!task.isSuccessful()) {
+                        if (callback != null)
+                            callback.onFailed(task.getException());
+                        return;
+                    }
+
+                    String uid = Objects.requireNonNull(mAuth.getCurrentUser()).getUid();
+                    if (callback != null) callback.onCompleted(uid);
+                });
+    }
+
+    /**
+     * GET USER BY UID
+     */
+    public void getUser(@NonNull String uid, @NonNull DatabaseCallback<User> callback) {
+        getData(USERS_PATH + "/" + uid, User.class, callback);
+    }
+
+    /**
+     * GET ALL USERS
+     */
+    public void getUserList(@NonNull DatabaseCallback<List<User>> callback) {
+        getDataList(USERS_PATH, User.class, callback);
+    }
+
+    /**
+     * DELETE USER
+     */
+    public void deleteUser(@NonNull String uid, @Nullable DatabaseCallback<Void> callback) {
+        deleteData(USERS_PATH + "/" + uid, callback);
+    }
+
+    /**
+     * CHECK IF EMAIL EXISTS
+     */
+    public void checkIfEmailExists(@NonNull String email,
+                                   @NonNull DatabaseCallback<Boolean> callback) {
+
+        readData(USERS_PATH).get().addOnCompleteListener(task -> {
+
+            if (!task.isSuccessful()) {
+                callback.onFailed(task.getException());
+                return;
+            }
+
+            boolean exists = false;
+
+            for (DataSnapshot ds : task.getResult().getChildren()) {
+                String dbEmail = ds.child("email").getValue(String.class);
+
+                if (dbEmail != null && dbEmail.equalsIgnoreCase(email)) {
+                    exists = true;
+                    break;
+                }
+            }
+
+            callback.onCompleted(exists);
+        });
+    }
+
+    /**
+     * Get user by email + password (scan, בלי Auth)
+     */
+    public void getUserByEmailAndPassword(@NonNull String email,
+                                          @NonNull String password,
+                                          @NonNull DatabaseCallback<User> callback) {
+
+        readData(USERS_PATH).get().addOnCompleteListener(task -> {
+
+            if (!task.isSuccessful()) {
+                callback.onFailed(task.getException());
+                return;
+            }
+
+            for (DataSnapshot ds : task.getResult().getChildren()) {
+
+                User user = ds.getValue(User.class);
+
+                if (user != null &&
+                        user.getEmail().equalsIgnoreCase(email) &&
+                        user.getPassword().equals(password)) {
+
+                    callback.onCompleted(user);
+                    return;
+                }
+            }
+
+            callback.onFailed(new Exception("Invalid email or password"));
+        });
+    }
+
+    /**
+     * UPDATE USER
+     */
+    public void updateUser(@NonNull User user, @Nullable DatabaseCallback<Void> callback) {
+        writeData(USERS_PATH + "/" + user.getUid(), user, callback);
+    }
+
+    // -------------------------------------------------
+    // GOAL SECTION
+    // -------------------------------------------------
+
+    public void createNewGoal(@NonNull final Goal goal,
+                              @Nullable final DatabaseCallback<Void> callback) {
+
+        // לוודא שיש uid
+        if (goal.getUid() == null) {
+            if (callback != null) callback.onFailed(new Exception("Goal uid is null"));
+            return;
+        }
+
+        // אם id = 0 (ברירת מחדל) – ניצור id לפי זמן
+        if (goal.getId() == 0L) {
+            goal.setId(System.currentTimeMillis());
+        }
+
+        String idStr = String.valueOf(goal.getId());
+        String path = GOALS_PATH + "/" + goal.getUid() + "/" + idStr;
+
+        writeData(path, goal, callback);
+    }
+
+    public void getGoal(@NonNull final String uid,
+                        long goalId,
+                        @NonNull final DatabaseCallback<Goal> callback) {
+
+        String idStr = String.valueOf(goalId);
+        getData(GOALS_PATH + "/" + uid + "/" + idStr, Goal.class, callback);
+    }
+
+    public void getGoalList(@NonNull final String uid,
+                            @NonNull final DatabaseCallback<List<Goal>> callback) {
+
+        getDataList(GOALS_PATH + "/" + uid, Goal.class, callback);
+    }
+
+    public void deleteGoal(@NonNull final String uid,
+                           long goalId,
+                           @Nullable final DatabaseCallback<Void> callback) {
+
+        String idStr = String.valueOf(goalId);
+        deleteData(GOALS_PATH + "/" + uid + "/" + idStr, callback);
+    }
+
+    // -------------------------------------------------
+    // INCOME SECTION
+    // -------------------------------------------------
+
+    private String generateIncomeId() {
+        return databaseReference.child(INCOMES_PATH).push().getKey();
+    }
+
+    public void newIncome(@NonNull final Income income,
+                          @Nullable final DatabaseCallback<Void> callback) {
+
+        if (income.getUserId() == null) {
+            if (callback != null) callback.onFailed(new Exception("Income userId is null"));
+            return;
+        }
+
+        if (income.getId() == null) {
+            String newId = generateIncomeId();
+            income.setId(newId);
+        }
+
+        String path = INCOMES_PATH + "/" + income.getUserId() + "/" + income.getId();
+        writeData(path, income, callback);
+    }
+
+    public void getIncomeList(@NonNull String uid,
+                              @NonNull final DatabaseCallback<List<Income>> callback) {
+
+        getDataList(INCOMES_PATH + "/" + uid, Income.class, callback);
+    }
+
+    public void deleteIncome(@NonNull String uid,
+                             @NonNull final String incomeId,
+                             @Nullable final DatabaseCallback<Void> callback) {
+
+        deleteData(INCOMES_PATH + "/" + uid + "/" + incomeId, callback);
+    }
+
+    // -------------------------------------------------
+    // EXPENSE SECTION
+    // -------------------------------------------------
+
+    private String generateExpenseId() {
+        return databaseReference.child(EXPENSES_PATH).push().getKey();
+    }
+
+    /**
+     * יצירת הוצאה חדשה
+     */
+    public void createNewExpense(@NonNull final Expense expense,
+                                 @Nullable final DatabaseCallback<Void> callback) {
+
+        if (expense.getUserId() == null) {
+            if (callback != null) callback.onFailed(new Exception("Expense userId is null"));
+            return;
+        }
+
+        if (expense.getId() == null) {
+            String newId = generateExpenseId();
+            expense.setId(newId);
+        }
+
+        String path = EXPENSES_PATH + "/" + expense.getUserId() + "/" + expense.getId();
+        writeData(path, expense, callback);
+    }
+
+    /**
+     * alias אם תרצה שם קצר יותר
+     */
+    public void newExpense(@NonNull final Expense expense,
+                           @Nullable final DatabaseCallback<Void> callback) {
+        createNewExpense(expense, callback);
+    }
+
+    /**
+     * קבלת הוצאה בודדת
+     */
+    public void getExpense(@NonNull String uid,
+                           @NonNull String expenseId,
+                           @NonNull final DatabaseCallback<Expense> callback) {
+
+        getData(EXPENSES_PATH + "/" + uid + "/" + expenseId, Expense.class, callback);
+    }
+
+    /**
+     * כל ההוצאות של משתמש
+     */
+    public void getExpenseList(@NonNull final String uid,
+                               @NonNull final DatabaseCallback<List<Expense>> callback) {
+
+        getDataList(EXPENSES_PATH + "/" + uid, Expense.class, callback);
+    }
+
+    /**
+     * מחיקת הוצאה
+     */
+    public void deleteExpense(@NonNull final String uid,
+                              @NonNull final String expenseId,
+                              @Nullable final DatabaseCallback<Void> callback) {
+
+        deleteData(EXPENSES_PATH + "/" + uid + "/" + expenseId, callback);
+    }
+    // -------------------------------------------------
+// ALERTS SECTION  (MATCHES YOUR Alert MODEL)
+// -------------------------------------------------
+
+    private static final String ALERTS_PATH = "alerts";
+
+    /**
+     * יצירת התראה חדשה
+     */
+    public void writeAlert(@NonNull Alert alert,
+                           @Nullable DatabaseCallback<Void> callback) {
+
+        if (alert.getUid() == null) {
+            if (callback != null) callback.onFailed(new Exception("Alert uid is null"));
+            return;
+        }
+
+        // אם id ריק — ניצור חדש
+        if (alert.getId() == null || alert.getId().isEmpty()) {
+            alert.setId(String.valueOf(System.currentTimeMillis()));
+        }
+
+        String path = ALERTS_PATH + "/" + alert.getUid() + "/" + alert.getId();
+        writeData(path, alert, callback);
+    }
+
+
+    /**
+     * שליפת כל ההתראות של משתמש
+     */
+    public void getAlertsForUser(@NonNull String userId,
+                                 @NonNull DatabaseCallback<List<Alert>> callback) {
+
+        getDataList(ALERTS_PATH + "/" + userId, Alert.class, callback);
+    }
+
+
+    /**
+     * מחיקת התראה
+     */
+    public void deleteAlert(@NonNull String userId,
+                            @NonNull String alertId,
+                            @Nullable DatabaseCallback<Void> callback) {
+
+        deleteData(ALERTS_PATH + "/" + userId + "/" + alertId, callback);
+    }
+
+
+    /**
+     * סימון התראה כ־resolved = true
+     */
+    public void resolveAlert(@NonNull String userId,
+                             @NonNull Alert alert,
+                             @Nullable DatabaseCallback<Void> callback) {
+
+        alert.setResolved(true);
+        writeData(ALERTS_PATH + "/" + userId + "/" + alert.getId(), alert, callback);
+    }
+
+
+}

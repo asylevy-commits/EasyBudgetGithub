@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+    <!-- 👇 חובה לאנדרואיד 13+ כדי לאפשר הצגת התראות -->
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
 
     <application
         android:allowBackup="true"
@@ -12,14 +22,42 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EasyBudget">
         <activity
-            android:name=".MainActivity"
-            android:exported="true">
+            android:name=".ui.viewusers"
+            android:exported="false" />
+        <activity
+            android:name=".ui.adminactivity$mabat_al"
+            android:exported="false" />
+        <activity
+            android:name=".ui.add_income"
+            android:exported="false" />
+        <activity
+            android:name=".ui.add_expense"
+            android:exported="false" />
+        <activity
+            android:name=".ui.adminactivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.mainhomepage"
+            android:exported="false" />
+        <activity
+            android:name=".ui.login"
+            android:exported="false" />
+        <activity
+            android:name=".ui.Register"
+            android:exported="false" />
+        <activity
+            android:name=".ui.SplashPage"
+            android:exported="true"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
