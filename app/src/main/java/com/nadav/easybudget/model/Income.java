@@ -20,6 +20,9 @@ public class Income {
 
     @ColumnInfo(name = "amount")
     private double amount;
+    @ColumnInfo(name = "goalId")
+    private String goalId;
+
 
     @ColumnInfo(name = "date")
     private long date;
@@ -33,6 +36,7 @@ public class Income {
         this.amount = amount;
         this.date = date;
     }
+
 
     @NonNull
     public String getId() {
@@ -74,4 +78,7 @@ public class Income {
     public void setDate(long date) {
         this.date = date;
     }
+    public String getGoalId() { return goalId; }
+    public void setGoalId(String goalId) { this.goalId = goalId; }
+
 }

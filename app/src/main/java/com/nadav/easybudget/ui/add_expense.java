@@ -210,8 +210,8 @@ public class add_expense extends AppCompatActivity {
     // ✅ שמירה אמיתית לפיירבייס
     private void saveExpense() {
 
-        String name = etName.getText().toString().trim();
-        String amountStr = etAmount.getText().toString().trim();
+        String name = etName.getText() == null ? "" : etName.getText().toString().trim();
+        String amountStr = etAmount.getText() == null ? "" : etAmount.getText().toString().trim();
         String category = spinnerCategory.getSelectedItem() == null ? "אחר" : spinnerCategory.getSelectedItem().toString();
 
         if (name.isEmpty()) {
@@ -245,15 +245,15 @@ public class add_expense extends AppCompatActivity {
 
         String uid = user.getUid();
 
-        // שים לב: id ריק בכוונה -> DatabaseService ייצר pushId
-        Expense expense = new Expense(
-                "",         // id (ריק)
-                uid,        // userId
-                name,       // title
-                category,   // category
-                amount,     // amount
-                selectedDateMillis // date
-        );
+        // ✅ הכי נכון: לא להשתמש ב-constructor כדי לא להיתקע שוב
+        Expense expense = new Expense();
+        expense.setId("");                 // ריק בכוונה -> DatabaseService מייצר pushId
+        expense.setUserId(uid);
+        expense.setTitle(name);
+        expense.setCategory(category);
+        expense.setAmount(amount);
+        expense.setDate(selectedDateMillis);
+        expense.setGoalId(null);           // הוצאה רגילה, לא קשורה ליעד
 
         DatabaseService.getInstance().newExpense(expense, new DatabaseService.DatabaseCallback<Void>() {
             @Override

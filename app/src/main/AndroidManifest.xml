@@ -21,8 +21,15 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.EasyBudget">
-        <activity android:name=".ui.viewincomes" android:exported="false" />
-
+        <activity
+            android:name=".ui.goals"
+            android:exported="false" />
+        <activity
+            android:name=".ui.monthsummary"
+            android:exported="false" />
+        <activity
+            android:name=".ui.viewincomes"
+            android:exported="false" />
         <activity
             android:name=".ui.viewexpenses"
             android:exported="false" /> <!-- SPLASH (LAUNCHER) -->

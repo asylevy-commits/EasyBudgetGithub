@@ -37,5 +37,12 @@ public class mabat_al extends AppCompatActivity {
         btnIncomes.setOnClickListener(v ->
                 startActivity(new Intent(mabat_al.this, viewincomes.class))
         );
+        findViewById(R.id.btnMonthly).setOnClickListener(v ->
+                startActivity(new Intent(this, monthsummary.class))
+        );
+        findViewById(R.id.btnGoals).setOnClickListener(v ->
+                startActivity(new Intent(this, goals.class))
+        );
+
     }
 }

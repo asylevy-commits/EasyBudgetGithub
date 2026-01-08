@@ -27,16 +27,34 @@ public class Expense {
     @ColumnInfo(name = "date")
     private long date;
 
+    // ✅ קישור ליעד (יכול להיות null)
+    @ColumnInfo(name = "goalId")
+    private String goalId;
+
+    // חובה לפיירבייס / Room
     public Expense() {}
 
-    public Expense(@NonNull String id, String userId, String title, String category, double amount, long date) {
+    // Constructor מלא
+    public Expense(@NonNull String id,
+                   String userId,
+                   String title,
+                   String category,
+                   double amount,
+                   long date,
+                   String goalId) {
+
         this.id = id;
         this.userId = userId;
         this.title = title;
         this.category = category;
         this.amount = amount;
         this.date = date;
+        this.goalId = goalId;
     }
+
+    // ========================
+    // Getters / Setters
+    // ========================
 
     @NonNull
     public String getId() {
@@ -87,6 +105,15 @@ public class Expense {
         this.date = date;
     }
 
+    // ✅ goalId
+    public String getGoalId() {
+        return goalId;
+    }
+
+    public void setGoalId(String goalId) {
+        this.goalId = goalId;
+    }
+
     @Override
     public String toString() {
         return "Expense{" +
@@ -96,6 +123,7 @@ public class Expense {
                 ", category='" + category + '\'' +
                 ", amount=" + amount +
                 ", date=" + date +
+                ", goalId='" + goalId + '\'' +
                 '}';
     }
 }

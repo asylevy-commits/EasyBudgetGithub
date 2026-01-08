@@ -1,98 +1,44 @@
 package com.nadav.easybudget.model;
 
-import androidx.room.Entity;
-import androidx.room.PrimaryKey;
-
-@Entity(tableName = "goals")
 public class Goal {
-    @PrimaryKey(autoGenerate = true)
-    public long id;
-    public String uid;
-    public String title;
-    public double targetAmount;
-    public double currentAmount;
-    public long createdAt;
-    public long targetDate; // epoch ms, optional
+    private String id;
+    private String userId;
+    private String name;
+    private double targetAmount;
+    private double currentAmount;
+    private long deadline;
+    private boolean done;
 
     public Goal() {}
 
-
-    public Goal(long id, String uid, String title, double targetAmount, double currentAmount, long createdAt, long targetDate) {
+    public Goal(String id, String userId, String name, double targetAmount, double currentAmount, long deadline, boolean done) {
         this.id = id;
-        this.uid = uid;
-        this.title = title;
+        this.userId = userId;
+        this.name = name;
         this.targetAmount = targetAmount;
         this.currentAmount = currentAmount;
-        this.createdAt = createdAt;
-        this.targetDate = targetDate;
+        this.deadline = deadline;
+        this.done = done;
     }
 
-    public long getId() {
-        return id;
-    }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 
-    public void setId(long id) {
-        this.id = id;
-    }
+    public String getUserId() { return userId; }
+    public void setUserId(String userId) { this.userId = userId; }
 
-    public String getUid() {
-        return uid;
-    }
+    public String getName() { return name; }
+    public void setName(String name) { this.name = name; }
 
-    public void setUid(String uid) {
-        this.uid = uid;
-    }
+    public double getTargetAmount() { return targetAmount; }
+    public void setTargetAmount(double targetAmount) { this.targetAmount = targetAmount; }
 
-    public String getTitle() {
-        return title;
-    }
+    public double getCurrentAmount() { return currentAmount; }
+    public void setCurrentAmount(double currentAmount) { this.currentAmount = currentAmount; }
 
-    public void setTitle(String title) {
-        this.title = title;
-    }
+    public long getDeadline() { return deadline; }
+    public void setDeadline(long deadline) { this.deadline = deadline; }
 
-    public double getTargetAmount() {
-        return targetAmount;
-    }
-
-    public void setTargetAmount(double targetAmount) {
-        this.targetAmount = targetAmount;
-    }
-
-    public double getCurrentAmount() {
-        return currentAmount;
-    }
-
-    public void setCurrentAmount(double currentAmount) {
-        this.currentAmount = currentAmount;
-    }
-
-    public long getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(long createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public long getTargetDate() {
-        return targetDate;
-    }
-
-    public void setTargetDate(long targetDate) {
-        this.targetDate = targetDate;
-    }
-
-    @Override
-    public String toString() {
-        return "Goal{" +
-                "id=" + id +
-                ", uid='" + uid + '\'' +
-                ", title='" + title + '\'' +
-                ", targetAmount=" + targetAmount +
-                ", currentAmount=" + currentAmount +
-                ", createdAt=" + createdAt +
-                ", targetDate=" + targetDate +
-                '}';
-    }
+    public boolean isDone() { return done; }
+    public void setDone(boolean done) { this.done = done; }
 }

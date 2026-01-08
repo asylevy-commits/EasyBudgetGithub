@@ -60,7 +60,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:gravity="center"
-                    android:text="📊 סיכום חודשי"
+                    android:text="📊 סיכום תקופתי"
                     android:textColor="#4CAF50"
                     android:textSize="18sp"/>
             </com.google.android.material.card.MaterialCardView>

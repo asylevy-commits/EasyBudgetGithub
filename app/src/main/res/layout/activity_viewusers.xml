@@ -67,6 +67,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         android:textAlignment="center" />
 
+
     <!-- RecyclerView של המשתמשים -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvUsers"
