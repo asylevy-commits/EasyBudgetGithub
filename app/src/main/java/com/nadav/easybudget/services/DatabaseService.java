@@ -348,7 +348,7 @@ public class DatabaseService {
             return;
         }
 
-        if (expense.getId() == null) {
+        if (expense.getId() == null || expense.getId().trim().isEmpty()) {
             String newId = generateExpenseId();
             expense.setId(newId);
         }

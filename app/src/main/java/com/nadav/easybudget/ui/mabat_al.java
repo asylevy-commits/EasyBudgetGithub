@@ -1,6 +1,8 @@
 package com.nadav.easybudget.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -16,13 +18,24 @@ public class mabat_al extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_mabat_al);   // השם של ה-XML שלך
+        setContentView(R.layout.activity_mabat_al);
 
-        // טיפול ב־EdgeToEdge כמו בשאר המסכים
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        // כרטיסים הם View / MaterialCardView - לא Button
+        View btnExpenses = findViewById(R.id.btnExpenses);
+        View btnIncomes  = findViewById(R.id.btnIncomes);
+
+        btnExpenses.setOnClickListener(v ->
+                startActivity(new Intent(mabat_al.this, viewexpenses.class))
+        );
+
+        btnIncomes.setOnClickListener(v ->
+                startActivity(new Intent(mabat_al.this, viewincomes.class))
+        );
     }
 }

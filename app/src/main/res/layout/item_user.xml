@@ -22,10 +22,21 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:src="@android:drawable/ic_menu_myplaces"
-            android:tint="#4CAF50"
+            app:tint="#4CAF50"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            app:layout_constraintStart_toStartOf="parent"/>
+
+        <!-- תגית מנהל -->
+        <TextView
+            android:id="@+id/tvUserRole"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="מנהל"
+            android:textSize="12sp"
+            android:textColor="@android:color/white"
+            android:background="@drawable/bg_admin_badge"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"/>
 
         <!-- שם -->
         <TextView
@@ -39,21 +50,7 @@
             android:layout_marginStart="12dp"
             app:layout_constraintStart_toEndOf="@id/imgAvatar"
             app:layout_constraintTop_toTopOf="@id/imgAvatar"
-            app:layout_constraintEnd_toStartOf="@id/tvUserRole" />
-
-        <!-- תגית מנהל -->
-        <TextView
-            android:id="@+id/tvUserRole"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="מנהל"
-            android:textSize="12sp"
-            android:textColor="@android:color/white"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
-            android:background="@drawable/bg_admin_badge"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toStartOf="@id/tvUserRole"/>
 
         <!-- אימייל -->
         <TextView
@@ -67,7 +64,7 @@
             android:layout_marginStart="12dp"
             app:layout_constraintStart_toEndOf="@id/imgAvatar"
             app:layout_constraintTop_toBottomOf="@id/tvUserName"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent"/>
 
         <!-- טלפון -->
         <TextView
@@ -81,8 +78,21 @@
             android:layout_marginStart="12dp"
             app:layout_constraintStart_toEndOf="@id/imgAvatar"
             app:layout_constraintTop_toBottomOf="@id/tvUserEmail"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
+            app:layout_constraintEnd_toEndOf="parent"/>
+
+        <!-- כפתור עריכה -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnEditUser"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="✏️ עריכה"
+            android:textAllCaps="false"
+            android:textColor="@android:color/white"
+            android:backgroundTint="#4CAF50"
+            app:cornerRadius="22dp"
+            android:layout_marginTop="10dp"
+            app:layout_constraintTop_toBottomOf="@id/tvUserPhone"
+            app:layout_constraintEnd_toEndOf="parent"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

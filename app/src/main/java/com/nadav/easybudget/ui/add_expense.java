@@ -25,7 +25,11 @@ import androidx.core.content.ContextCompat;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.nadav.easybudget.R;
+import com.nadav.easybudget.model.Expense;
+import com.nadav.easybudget.services.DatabaseService;
 
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -68,9 +72,6 @@ public class add_expense extends AppCompatActivity {
         setupButtons();
     }
 
-    // ===============================================================
-    // CATEGORY SPINNER
-    // ===============================================================
     private void setupCategorySpinner() {
         String[] categories = {
                 "מזון", "סופרמרקט", "מסעדות", "קפה",
@@ -89,9 +90,6 @@ public class add_expense extends AppCompatActivity {
         spinnerCategory.setAdapter(adapter);
     }
 
-    // ===============================================================
-    // DATE PICKER
-    // ===============================================================
     private void setupDatePicker() {
         etDate.setFocusable(false);
         etDate.setOnClickListener(v -> openDatePicker());
@@ -104,7 +102,8 @@ public class add_expense extends AppCompatActivity {
                 this,
                 (DatePicker view, int y, int m, int d) -> {
                     Calendar chosen = Calendar.getInstance();
-                    chosen.set(y, m, d);
+                    chosen.set(y, m, d, 0, 0, 0);
+                    chosen.set(Calendar.MILLISECOND, 0);
 
                     selectedDateMillis = chosen.getTimeInMillis();
 
@@ -120,12 +119,8 @@ public class add_expense extends AppCompatActivity {
         dialog.show();
     }
 
-    // ===============================================================
-    // LAUNCHERS
-    // ===============================================================
     private void setupLaunchers() {
 
-        // Gallery
         galleryLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -137,7 +132,6 @@ public class add_expense extends AppCompatActivity {
                     }
                 });
 
-        // Camera
         cameraLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -150,7 +144,6 @@ public class add_expense extends AppCompatActivity {
                     }
                 });
 
-        // File picker
         fileLauncher = registerForActivityResult(
                 new ActivityResultContracts.StartActivityForResult(),
                 result -> {
@@ -166,11 +159,7 @@ public class add_expense extends AppCompatActivity {
                 });
     }
 
-    // ===============================================================
-    // POPUP MENU
-    // ===============================================================
     private void setupButtons() {
-
         findViewById(R.id.btnSelectImage).setOnClickListener(v -> showPopup());
 
         MaterialButton save = findViewById(R.id.btnSaveExpense);
@@ -178,79 +167,52 @@ public class add_expense extends AppCompatActivity {
     }
 
     private void showPopup() {
-
         String[] options = {"בחר מהגלריה", "צלם תמונה", "בחר קובץ"};
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("בחירת מקור")
                 .setItems(options, (dialog, which) -> {
-
-                    switch (which) {
-                        case 0:
-                            pickFromGallery();
-                            break;
-
-                        case 1:
-                            openCamera();
-                            break;
-
-                        case 2:
-                            pickFile();
-                            break;
-                    }
+                    if (which == 0) pickFromGallery();
+                    else if (which == 1) openCamera();
+                    else pickFile();
                 });
 
         builder.show();
     }
 
-    // ===============================================================
-    // ACTIONS
-    // ===============================================================
     private void pickFromGallery() {
-
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this,
-                    Manifest.permission.READ_MEDIA_IMAGES)
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES)
                     != PackageManager.PERMISSION_GRANTED) {
-
                 ActivityCompat.requestPermissions(this,
-                        new String[]{Manifest.permission.READ_MEDIA_IMAGES},
-                        1001);
+                        new String[]{Manifest.permission.READ_MEDIA_IMAGES}, 1001);
                 return;
             }
         }
 
-        Intent intent = new Intent(Intent.ACTION_PICK,
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+        Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
         galleryLauncher.launch(intent);
     }
 
     private void openCamera() {
-
-        ActivityCompat.requestPermissions(this,
-                new String[]{Manifest.permission.CAMERA},
-                2001);
-
+        ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 2001);
         Intent intent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
         cameraLauncher.launch(intent);
     }
 
     private void pickFile() {
-
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.setType("*/*");
         intent.addCategory(Intent.CATEGORY_OPENABLE);
-
         fileLauncher.launch(intent);
     }
 
-    // ===============================================================
-    // SAVE EXPENSE
-    // ===============================================================
+    // ✅ שמירה אמיתית לפיירבייס
     private void saveExpense() {
 
         String name = etName.getText().toString().trim();
         String amountStr = etAmount.getText().toString().trim();
+        String category = spinnerCategory.getSelectedItem() == null ? "אחר" : spinnerCategory.getSelectedItem().toString();
 
         if (name.isEmpty()) {
             etName.setError("נדרש שם הוצאה");
@@ -262,28 +224,59 @@ public class add_expense extends AppCompatActivity {
             return;
         }
 
-        if (selectedDateMillis == 0) {
+        if (selectedDateMillis == 0L) {
             etDate.setError("בחר תאריך");
             return;
         }
 
-        Toast.makeText(this, "ההוצאה נשמרה בהצלחה!", Toast.LENGTH_LONG).show();
-        finish();
+        double amount;
+        try {
+            amount = Double.parseDouble(amountStr);
+        } catch (Exception e) {
+            etAmount.setError("סכום לא תקין");
+            return;
+        }
+
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) {
+            Toast.makeText(this, "שגיאה: המשתמש לא מחובר", Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        String uid = user.getUid();
+
+        // שים לב: id ריק בכוונה -> DatabaseService ייצר pushId
+        Expense expense = new Expense(
+                "",         // id (ריק)
+                uid,        // userId
+                name,       // title
+                category,   // category
+                amount,     // amount
+                selectedDateMillis // date
+        );
+
+        DatabaseService.getInstance().newExpense(expense, new DatabaseService.DatabaseCallback<Void>() {
+            @Override
+            public void onCompleted(Void object) {
+                Toast.makeText(add_expense.this, "ההוצאה נשמרה!", Toast.LENGTH_LONG).show();
+                finish();
+            }
+
+            @Override
+            public void onFailed(Exception e) {
+                Toast.makeText(add_expense.this, "שגיאה בשמירה: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
-    // ===============================================================
-    // PERMISSIONS RESULT
-    // ===============================================================
     @Override
     public void onRequestPermissionsResult(int requestCode,
                                            @NonNull String[] permissions,
                                            @NonNull int[] grantResults) {
-
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
 
         if (requestCode == 1001) {
-            if (grantResults.length > 0 &&
-                    grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 pickFromGallery();
             } else {
                 Toast.makeText(this, "אין הרשאה לגלריה", Toast.LENGTH_SHORT).show();

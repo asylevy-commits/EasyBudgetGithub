@@ -1,68 +1,98 @@
 package com.nadav.easybudget.adapters;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.nadav.easybudget.R;
 import com.nadav.easybudget.model.User;
+import com.nadav.easybudget.ui.changeuser;
 
 import java.util.List;
 
-public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserViewHolder> {
+public class UserAdapter extends RecyclerView.Adapter<UserAdapter.UserVH> {
 
-    private final List<User> users;
+    public static class UserRow {
+        public final String uid;
+        public final User user;
 
-    public UserAdapter(List<User> users) {
-        this.users = users;
+        public UserRow(String uid, User user) {
+            this.uid = uid;
+            this.user = user;
+        }
+    }
+
+    private final List<UserRow> rows;
+
+    public UserAdapter(List<UserRow> rows) {
+        this.rows = rows;
     }
 
     @NonNull
     @Override
-    public UserViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_user, parent, false);
-        return new UserViewHolder(v);
+    public UserVH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_user, parent, false);
+        return new UserVH(v);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull UserViewHolder holder, int position) {
-        User u = users.get(position);
-        if (u == null) return;
+    public void onBindViewHolder(@NonNull UserVH holder, int position) {
+        UserRow row = rows.get(position);
+        User u = row.user;
 
-        holder.tvName.setText(u.getFullName());
-        holder.tvEmail.setText(u.getEmail());
-        holder.tvPhone.setText(u.getPhone() == null ? "" : u.getPhone());
+        // שם
+        holder.tvName.setText(u.getFullName() != null ? u.getFullName() : "");
 
+        // אימייל
+        holder.tvEmail.setText(u.getEmail() != null ? u.getEmail() : "");
+
+        // טלפון (מחליף את ה-050-0000000 הקשיח)
+        String phone = u.getPhone();
+        if (phone == null) phone = "";
+        holder.tvPhone.setText(phone);
+
+        // ROLE (מחליף את "מנהל" הקשיח)
         if (u.isAdmin()) {
             holder.tvRole.setVisibility(View.VISIBLE);
             holder.tvRole.setText("מנהל");
         } else {
+            // הכי יפה: להסתיר למשתמש רגיל
             holder.tvRole.setVisibility(View.GONE);
+            // אם אתה רוצה במקום זה "משתמש":
+            // holder.tvRole.setVisibility(View.VISIBLE);
+            // holder.tvRole.setText("משתמש");
         }
+
+        holder.btnEdit.setOnClickListener(v -> {
+            Intent i = new Intent(v.getContext(), changeuser.class);
+            i.putExtra(changeuser.EXTRA_UID, row.uid); // ✅ UID אמיתי מה-key
+            v.getContext().startActivity(i);
+        });
     }
 
     @Override
     public int getItemCount() {
-        return users.size();
+        return rows.size();
     }
 
-    static class UserViewHolder extends RecyclerView.ViewHolder {
-        ImageView imgAvatar;
-        TextView tvName, tvEmail, tvPhone, tvRole;
+    static class UserVH extends RecyclerView.ViewHolder {
 
-        public UserViewHolder(@NonNull View itemView) {
+        TextView tvRole, tvName, tvEmail, tvPhone;
+        MaterialButton btnEdit;
+
+        UserVH(@NonNull View itemView) {
             super(itemView);
-            imgAvatar = itemView.findViewById(R.id.imgAvatar);
+            tvRole = itemView.findViewById(R.id.tvUserRole);
             tvName = itemView.findViewById(R.id.tvUserName);
             tvEmail = itemView.findViewById(R.id.tvUserEmail);
             tvPhone = itemView.findViewById(R.id.tvUserPhone);
-            tvRole = itemView.findViewById(R.id.tvUserRole);
+            btnEdit = itemView.findViewById(R.id.btnEditUser);
         }
     }
 }

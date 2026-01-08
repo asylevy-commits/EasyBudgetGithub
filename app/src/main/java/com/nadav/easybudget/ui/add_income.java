@@ -2,6 +2,8 @@ package com.nadav.easybudget.ui;
 
 import android.Manifest;
 import android.app.AlertDialog;
+import com.google.firebase.auth.FirebaseAuth;
+
 import android.app.DatePickerDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -286,10 +288,13 @@ public class add_income extends AppCompatActivity {
         }
 
         String userId = prefs.getString("uid", null);
+        if (userId == null) userId = FirebaseAuth.getInstance().getUid();
+
         if (userId == null) {
             Toast.makeText(this, "שגיאה: משתמש לא מחובר", Toast.LENGTH_SHORT).show();
             return;
         }
+
 
         double amount = Double.parseDouble(amountStr);
 

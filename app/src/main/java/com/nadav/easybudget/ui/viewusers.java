@@ -6,6 +6,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -13,10 +14,13 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 import com.nadav.easybudget.R;
 import com.nadav.easybudget.adapters.UserAdapter;
 import com.nadav.easybudget.model.User;
-import com.nadav.easybudget.services.DatabaseService;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,7 +32,7 @@ public class viewusers extends AppCompatActivity {
     private TextView tvEmpty;
 
     private UserAdapter adapter;
-    private final List<User> usersList = new ArrayList<>();
+    private final List<UserAdapter.UserRow> rows = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,9 +51,15 @@ public class viewusers extends AppCompatActivity {
         tvEmpty = findViewById(R.id.tvEmptyUsers);
 
         rvUsers.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new UserAdapter(usersList);
+        adapter = new UserAdapter(rows);
         rvUsers.setAdapter(adapter);
 
+        loadUsers();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         loadUsers();
     }
 
@@ -58,33 +68,39 @@ public class viewusers extends AppCompatActivity {
         tvEmpty.setVisibility(View.GONE);
         rvUsers.setVisibility(View.GONE);
 
-        DatabaseService.getInstance().getUserList(new DatabaseService.DatabaseCallback<List<User>>() {
-            @Override
-            public void onCompleted(List<User> list) {
-                progressBar.setVisibility(View.GONE);
+        FirebaseDatabase.getInstance().getReference("users")
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        progressBar.setVisibility(View.GONE);
 
-                usersList.clear();
-                if (list != null) {
-                    usersList.addAll(list);
-                }
+                        rows.clear();
 
-                if (usersList.isEmpty()) {
-                    tvEmpty.setVisibility(View.VISIBLE);
-                    rvUsers.setVisibility(View.GONE);
-                } else {
-                    tvEmpty.setVisibility(View.GONE);
-                    rvUsers.setVisibility(View.VISIBLE);
-                    adapter.notifyDataSetChanged();
-                }
-            }
+                        for (DataSnapshot child : snapshot.getChildren()) {
+                            String uidKey = child.getKey(); // ✅ זה ה-UID האמיתי
+                            User user = child.getValue(User.class);
+                            if (uidKey != null && user != null) {
+                                rows.add(new UserAdapter.UserRow(uidKey, user));
+                            }
+                        }
 
-            @Override
-            public void onFailed(Exception e) {
-                progressBar.setVisibility(View.GONE);
-                tvEmpty.setText("שגיאה בטעינת המשתמשים: " + e.getMessage());
-                tvEmpty.setVisibility(View.VISIBLE);
-                rvUsers.setVisibility(View.GONE);
-            }
-        });
+                        if (rows.isEmpty()) {
+                            tvEmpty.setVisibility(View.VISIBLE);
+                            rvUsers.setVisibility(View.GONE);
+                        } else {
+                            tvEmpty.setVisibility(View.GONE);
+                            rvUsers.setVisibility(View.VISIBLE);
+                            adapter.notifyDataSetChanged();
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {
+                        progressBar.setVisibility(View.GONE);
+                        tvEmpty.setText("שגיאה בטעינת המשתמשים: " + error.getMessage());
+                        tvEmpty.setVisibility(View.VISIBLE);
+                        rvUsers.setVisibility(View.GONE);
+                    }
+                });
     }
 }
