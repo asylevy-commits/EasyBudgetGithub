@@ -26,9 +26,11 @@ public class mabat_al extends AppCompatActivity {
             return insets;
         });
 
-        // כרטיסים הם View / MaterialCardView - לא Button
         View btnExpenses = findViewById(R.id.btnExpenses);
         View btnIncomes  = findViewById(R.id.btnIncomes);
+        View btnAlerts   = findViewById(R.id.btnAlerts);
+        View btnMonthly  = findViewById(R.id.btnMonthly);
+        View btnGoals    = findViewById(R.id.btnGoals);
 
         btnExpenses.setOnClickListener(v ->
                 startActivity(new Intent(mabat_al.this, viewexpenses.class))
@@ -37,12 +39,18 @@ public class mabat_al extends AppCompatActivity {
         btnIncomes.setOnClickListener(v ->
                 startActivity(new Intent(mabat_al.this, viewincomes.class))
         );
-        findViewById(R.id.btnMonthly).setOnClickListener(v ->
-                startActivity(new Intent(this, monthsummary.class))
-        );
-        findViewById(R.id.btnGoals).setOnClickListener(v ->
-                startActivity(new Intent(this, goals.class))
+
+        btnMonthly.setOnClickListener(v ->
+                startActivity(new Intent(mabat_al.this, monthsummary.class))
         );
 
+        btnGoals.setOnClickListener(v ->
+                startActivity(new Intent(mabat_al.this, goals.class))
+        );
+
+        // ✅ זה המעבר להתראות
+        btnAlerts.setOnClickListener(v ->
+                startActivity(new Intent(mabat_al.this, alerts.class))
+        );
     }
 }

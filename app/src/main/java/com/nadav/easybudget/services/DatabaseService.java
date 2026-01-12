@@ -457,6 +457,93 @@
             alert.setResolved(true);
             writeData(ALERTS_PATH + "/" + userId + "/" + alert.getId(), alert, callback);
         }
+        // -------------------------------------------------
+// UPDATE SECTION (חסר בפרויקט שלך כרגע)
+// -------------------------------------------------
+
+        public void updateExpense(@NonNull Expense expense,
+                                  @Nullable DatabaseCallback<Void> callback) {
+            if (expense.getUserId() == null || expense.getId() == null) {
+                if (callback != null) callback.onFailed(new Exception("Expense userId/id is null"));
+                return;
+            }
+            String path = EXPENSES_PATH + "/" + expense.getUserId() + "/" + expense.getId();
+            writeData(path, expense, callback);
+        }
+
+        public void updateIncome(@NonNull Income income,
+                                 @Nullable DatabaseCallback<Void> callback) {
+            if (income.getUserId() == null || income.getId() == null) {
+                if (callback != null) callback.onFailed(new Exception("Income userId/id is null"));
+                return;
+            }
+            String path = INCOMES_PATH + "/" + income.getUserId() + "/" + income.getId();
+            writeData(path, income, callback);
+        }
+
+        public void updateGoal(@NonNull Goal goal,
+                               @Nullable DatabaseCallback<Void> callback) {
+            if (goal.getUserId() == null || goal.getId() == null) {
+                if (callback != null) callback.onFailed(new Exception("Goal userId/id is null"));
+                return;
+            }
+            String path = GOALS_PATH + "/" + goal.getUserId() + "/" + goal.getId();
+            writeData(path, goal, callback);
+        }
+
+// -------------------------------------------------
+// DATE-RANGE QUERIES (לסיכומים אמיתיים ומהירים)
+// עובד כי במודלים שלך יש date (long)
+// -------------------------------------------------
+
+        public void getExpenseListBetween(@NonNull String uid,
+                                          long fromMillis,
+                                          long toMillis,
+                                          @NonNull DatabaseCallback<List<Expense>> callback) {
+
+            readData(EXPENSES_PATH + "/" + uid)
+                    .orderByChild("date")
+                    .startAt(fromMillis)
+                    .endAt(toMillis)
+                    .get()
+                    .addOnCompleteListener(task -> {
+                        if (!task.isSuccessful()) {
+                            callback.onFailed(task.getException());
+                            return;
+                        }
+                        List<Expense> list = new ArrayList<>();
+                        for (DataSnapshot ds : task.getResult().getChildren()) {
+                            Expense e = ds.getValue(Expense.class);
+                            if (e != null) list.add(e);
+                        }
+                        callback.onCompleted(list);
+                    });
+        }
+
+        public void getIncomeListBetween(@NonNull String uid,
+                                         long fromMillis,
+                                         long toMillis,
+                                         @NonNull DatabaseCallback<List<Income>> callback) {
+
+            readData(INCOMES_PATH + "/" + uid)
+                    .orderByChild("date")
+                    .startAt(fromMillis)
+                    .endAt(toMillis)
+                    .get()
+                    .addOnCompleteListener(task -> {
+                        if (!task.isSuccessful()) {
+                            callback.onFailed(task.getException());
+                            return;
+                        }
+                        List<Income> list = new ArrayList<>();
+                        for (DataSnapshot ds : task.getResult().getChildren()) {
+                            Income i = ds.getValue(Income.class);
+                            if (i != null) list.add(i);
+                        }
+                        callback.onCompleted(list);
+                    });
+        }
+
 
 
     }

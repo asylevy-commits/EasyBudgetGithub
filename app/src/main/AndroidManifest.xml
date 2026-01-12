@@ -22,6 +22,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EasyBudget">
         <activity
+            android:name=".ui.alerts"
+            android:exported="false" />
+        <activity
             android:name=".ui.goals"
             android:exported="false" />
         <activity

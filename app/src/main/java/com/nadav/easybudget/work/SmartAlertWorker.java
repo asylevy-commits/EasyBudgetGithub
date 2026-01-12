@@ -101,17 +101,16 @@ public class SmartAlertWorker extends Worker {
         Alert alert = new Alert(
                 String.valueOf(System.currentTimeMillis()),
                 userId,
-                type,
-                message,
+                message,                 // ✅ message
+                type,                    // ✅ type
                 System.currentTimeMillis(),
                 false
         );
 
-        // שמירת ההתראה בפיירבייס
-       // db.writeAlert(userId, alert);
-
-        sendNotification(message);
+        db.writeAlert(alert, null);     // ✅ שומר בפיירבייס
+        sendNotification(message);      // ✅ וגם שולח נוטיפיקציה
     }
+
 
     private void sendNotification(String message) {
 
