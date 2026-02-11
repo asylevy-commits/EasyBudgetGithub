@@ -8,6 +8,8 @@
     import androidx.annotation.Nullable;
 
     import com.google.firebase.auth.FirebaseAuth;
+    import com.nadav.easybudget.model.Category;
+
     import com.google.firebase.database.*;
     import com.nadav.easybudget.model.Expense;
     import com.nadav.easybudget.model.Goal;
@@ -543,6 +545,152 @@
                         callback.onCompleted(list);
                     });
         }
+
+        // ==================================================
+// NO-INDEX QUERIES (works without Firebase .indexOn)
+// ==================================================
+        public void getExpenseListBetweenNoIndex(@NonNull String uid, long from, long to,
+                                                 @NonNull DatabaseCallback<List<Expense>> callback) {
+            databaseReference.child(EXPENSES_PATH).child(uid)
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            List<Expense> list = new ArrayList<>();
+                            for (DataSnapshot s : snapshot.getChildren()) {
+                                Expense e = s.getValue(Expense.class);
+                                if (e == null) continue;
+
+                                // אם id לא נשמר במודל, ניקח מה-key
+                                if (e.getId() == null || e.getId().isEmpty()) {
+                                    e.setId(s.getKey());
+                                }
+
+                                long d = e.getDate(); // date חייב להיות long
+                                if (d >= from && d <= to) list.add(e);
+                            }
+
+                            // מיון מהחדש לישן
+                            list.sort((a, b) -> Long.compare(b.getDate(), a.getDate()));
+                            callback.onCompleted(list);
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            callback.onFailed(error.toException());
+                        }
+                    });
+        }
+
+        public void getIncomeListBetweenNoIndex(@NonNull String uid, long from, long to,
+                                                @NonNull DatabaseCallback<List<Income>> callback) {
+            databaseReference.child(INCOMES_PATH).child(uid)
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot snapshot) {
+                            List<Income> list = new ArrayList<>();
+                            for (DataSnapshot s : snapshot.getChildren()) {
+                                Income i = s.getValue(Income.class);
+                                if (i == null) continue;
+
+                                if (i.getId() == null || i.getId().isEmpty()) {
+                                    i.setId(s.getKey());
+                                }
+
+                                long d = i.getDate();
+                                if (d >= from && d <= to) list.add(i);
+                            }
+
+                            list.sort((a, b) -> Long.compare(b.getDate(), a.getDate()));
+                            callback.onCompleted(list);
+                        }
+
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            callback.onFailed(error.toException());
+                        }
+                    });
+        }
+
+        // -------------------------------------------------
+// CATEGORIES SECTION (TYPE SUPPORT)
+// -------------------------------------------------
+        private static final String CATEGORIES_PATH = "categories";
+
+        private String generateCategoryId() {
+            return databaseReference.child(CATEGORIES_PATH).push().getKey();
+        }
+
+        public void createOrUpdateCategory(@NonNull String uid,
+                                           @NonNull Category category,
+                                           @Nullable DatabaseCallback<Void> callback) {
+
+            if (uid.trim().isEmpty()) {
+                if (callback != null)
+                    callback.onFailed(new Exception("Category uid empty"));
+                return;
+            }
+
+            if (category.getId() == null || category.getId().trim().isEmpty()) {
+                String id = generateCategoryId();
+                if (id == null) {
+                    if (callback != null)
+                        callback.onFailed(new Exception("Category id null"));
+                    return;
+                }
+                category.setId(id);
+            }
+
+            // חשוב — שומרים לפי type
+            String path = CATEGORIES_PATH + "/"
+                    + uid + "/"
+                    + category.getType() + "/"
+                    + category.getId();
+
+            writeData(path, category, callback);
+        }
+
+        public void getCategoryList(@NonNull String uid,
+                                    @NonNull String type,
+                                    @NonNull DatabaseCallback<List<Category>> callback) {
+
+            getDataList(
+                    CATEGORIES_PATH + "/" + uid + "/" + type,
+                    Category.class,
+                    callback
+            );
+        }
+
+        public void deleteCategory(@NonNull String uid,
+                                   @NonNull Category category,
+                                   @Nullable DatabaseCallback<Void> callback) {
+
+            String path = CATEGORIES_PATH + "/"
+                    + uid + "/"
+                    + category.getType() + "/"
+                    + category.getId();
+
+            deleteData(path, callback);
+        }
+
+
+
+
+        // -------------------------------------------------
+// INCOME SINGLE GET (למצב עריכה)
+// -------------------------------------------------
+        public void getIncome(@NonNull String uid,
+                              @NonNull String incomeId,
+                              @NonNull final DatabaseCallback<Income> callback) {
+            getData(INCOMES_PATH + "/" + uid + "/" + incomeId, Income.class, callback);
+        }
+
+
+
+
+
+
+
+
 
 
 

@@ -1,37 +1,22 @@
 package com.nadav.easybudget.model;
 
 import androidx.annotation.NonNull;
-import androidx.room.ColumnInfo;
-import androidx.room.Entity;
-import androidx.room.PrimaryKey;
 
-@Entity(tableName = "expenses")
 public class Expense {
 
-    @PrimaryKey
     @NonNull
     private String id;
 
-    @ColumnInfo(name = "user_id")
     private String userId;
-
-    @ColumnInfo(name = "title")
     private String title;
-
-    @ColumnInfo(name = "category")
     private String category;
-
-    @ColumnInfo(name = "amount")
     private double amount;
-
-    @ColumnInfo(name = "date")
     private long date;
 
     // ✅ קישור ליעד (יכול להיות null)
-    @ColumnInfo(name = "goalId")
     private String goalId;
 
-    // חובה לפיירבייס / Room
+    // חובה לפיירבייס
     public Expense() {}
 
     // Constructor מלא
@@ -105,7 +90,6 @@ public class Expense {
         this.date = date;
     }
 
-    // ✅ goalId
     public String getGoalId() {
         return goalId;
     }

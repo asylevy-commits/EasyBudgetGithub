@@ -1,32 +1,19 @@
 package com.nadav.easybudget.model;
 
 import androidx.annotation.NonNull;
-import androidx.room.ColumnInfo;
-import androidx.room.Entity;
-import androidx.room.PrimaryKey;
 
-@Entity(tableName = "alerts")
 public class Alert {
 
-    @PrimaryKey
     @NonNull
     private String id;
 
-    @ColumnInfo(name = "uid")
     private String uid;
-
-    @ColumnInfo(name = "message")
     private String message;
-
-    @ColumnInfo(name = "type")
     private String type;
-
-    @ColumnInfo(name = "createdAt")
     private long createdAt;
-
-    @ColumnInfo(name = "resolved")
     private boolean resolved;
 
+    // חובה לפיירבייס
     public Alert() {}
 
     public Alert(@NonNull String id, String uid, String message, String type, long createdAt, boolean resolved) {
@@ -56,4 +43,16 @@ public class Alert {
 
     public boolean isResolved() { return resolved; }
     public void setResolved(boolean resolved) { this.resolved = resolved; }
+
+    @Override
+    public String toString() {
+        return "Alert{" +
+                "id='" + id + '\'' +
+                ", uid='" + uid + '\'' +
+                ", message='" + message + '\'' +
+                ", type='" + type + '\'' +
+                ", createdAt=" + createdAt +
+                ", resolved=" + resolved +
+                '}';
+    }
 }

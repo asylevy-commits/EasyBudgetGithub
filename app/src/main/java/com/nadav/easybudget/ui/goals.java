@@ -4,10 +4,11 @@ import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.DatePicker;
-import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -17,11 +18,13 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
-
 import com.nadav.easybudget.R;
 import com.nadav.easybudget.adapters.GoalsAdapter;
+import com.nadav.easybudget.model.Category;
 import com.nadav.easybudget.model.Expense;
 import com.nadav.easybudget.model.Goal;
 import com.nadav.easybudget.model.Income;
@@ -37,15 +40,21 @@ import java.util.Locale;
 public class goals extends AppCompatActivity {
 
     private MaterialToolbar toolbar;
-    private TextView tvGoalsSummary;
     private RecyclerView rvGoals;
     private ExtendedFloatingActionButton fabAddGoal;
+    private android.widget.TextView tvGoalsSummary;
 
     private GoalsAdapter adapter;
     private final List<Goal> goalList = new ArrayList<>();
 
-    // סכומים מחושבים לפי goalId
-    private final HashMap<String, Double> goalNetMap = new HashMap<>();
+    // savings: goalId -> net
+    private final HashMap<String, Double> savingsNetMap = new HashMap<>();
+
+    // budget: goalId -> spent
+    private final HashMap<String, Double> budgetSpentMap = new HashMap<>();
+
+    // קטגוריות הוצאה לבחירה בדיאלוג budget
+    private final List<String> expenseCategories = new ArrayList<>();
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -58,19 +67,25 @@ public class goals extends AppCompatActivity {
         fabAddGoal = findViewById(R.id.fabAddGoal);
 
         setSupportActionBar(toolbar);
-        if (getSupportActionBar() != null) getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        toolbar.setNavigationIcon(R.drawable.back);
         toolbar.setNavigationOnClickListener(v -> finish());
 
         adapter = new GoalsAdapter(new GoalsAdapter.GoalActions() {
+
+            @Override
+            public void onConfigureBudget(Goal g) {
+                showConfigureBudgetDialog(g);
+            }
+
             @Override
             public void onToggleDone(Goal g, boolean done) {
-                // ✅ נשאר ידני (לא נדרס ע"י חישוב)
+                if (g == null) return;
                 g.setDone(done);
 
                 DatabaseService.getInstance().createNewGoal(g, new DatabaseService.DatabaseCallback<Void>() {
                     @Override public void onCompleted(Void object) { loadAllAndRender(); }
                     @Override public void onFailed(Exception e) {
-                        Snackbar.make(rvGoals, "שגיאה בעדכון יעד: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
+                        Snackbar.make(rvGoals, "שגיאה בעדכון יעד: " + safeErr(e), Snackbar.LENGTH_LONG).show();
                     }
                 });
             }
@@ -82,12 +97,16 @@ public class goals extends AppCompatActivity {
 
             @Override
             public void onDeposit(Goal g) {
-                showMoneyDialog(g, true);
+                if (g != null && Goal.TYPE_SAVINGS.equals(safeType(g.getType()))) {
+                    showMoneyDialog(g, true);
+                }
             }
 
             @Override
             public void onWithdraw(Goal g) {
-                showMoneyDialog(g, false);
+                if (g != null && Goal.TYPE_SAVINGS.equals(safeType(g.getType()))) {
+                    showMoneyDialog(g, false);
+                }
             }
         });
 
@@ -110,9 +129,9 @@ public class goals extends AppCompatActivity {
         return FirebaseAuth.getInstance().getUid();
     }
 
-    // =========================================
-    // LOAD incomes+expenses -> build map -> load goals -> render
-    // =========================================
+    // ============================================================
+    // LOAD: incomes+expenses+goals -> compute both types -> render
+    // ============================================================
     private void loadAllAndRender() {
         String uid = getUid();
         if (uid == null) {
@@ -120,51 +139,96 @@ public class goals extends AppCompatActivity {
             return;
         }
 
-        // 1) טען הכנסות
+        // טען קטגוריות הוצאה (בשביל דיאלוג budget)
+        preloadExpenseCategories(uid);
+
         DatabaseService.getInstance().getIncomeList(uid, new DatabaseService.DatabaseCallback<List<Income>>() {
             @Override
             public void onCompleted(List<Income> incomes) {
 
-                goalNetMap.clear();
+                savingsNetMap.clear();
 
                 if (incomes != null) {
                     for (Income in : incomes) {
                         if (in == null) continue;
-                        if (in.getGoalId() == null || in.getGoalId().trim().isEmpty()) continue;
-                        double a = Math.abs(in.getAmount());
-                        addToMap(in.getGoalId(), a); // הפקדה = +
+                        if (isEmpty(in.getGoalId())) continue;
+                        addToMap(savingsNetMap, in.getGoalId(), Math.abs(in.getAmount())); // deposit +
                     }
                 }
 
-                // 2) טען הוצאות
                 DatabaseService.getInstance().getExpenseList(uid, new DatabaseService.DatabaseCallback<List<Expense>>() {
                     @Override
                     public void onCompleted(List<Expense> expenses) {
 
+                        // 1) savings: אם יש goalId, הוצאה מורידה (-)
                         if (expenses != null) {
                             for (Expense ex : expenses) {
                                 if (ex == null) continue;
-                                if (ex.getGoalId() == null || ex.getGoalId().trim().isEmpty()) continue;
-                                double a = Math.abs(ex.getAmount());
-                                addToMap(ex.getGoalId(), -a); // משיכה = -
+                                if (!isEmpty(ex.getGoalId())) {
+                                    addToMap(savingsNetMap, ex.getGoalId(), -Math.abs(ex.getAmount()));
+                                }
                             }
                         }
 
-                        // 3) טען יעדים
+                        // 2) טען יעדים + חשב budget לפי קטגוריה וטווח
                         DatabaseService.getInstance().getGoalList(uid, new DatabaseService.DatabaseCallback<List<Goal>>() {
                             @Override
                             public void onCompleted(List<Goal> goals) {
+
                                 goalList.clear();
                                 if (goals != null) goalList.addAll(goals);
 
-                                // ✅ עדכן לכל יעד currentAmount לפי המפה
-                                // ❌ לא נוגעים ב-done כאן! (כדי שה-checkbox יעבוד ידנית)
+                                budgetSpentMap.clear();
+
+                                // budget: עבור כל יעד budget -> sum expenses באותה קטגוריה בטווח
+                                if (expenses != null) {
+                                    for (Goal g : goalList) {
+                                        if (g == null || g.getId() == null) continue;
+
+                                        String type = safeType(g.getType());
+                                        if (!Goal.TYPE_BUDGET.equals(type)) continue;
+
+                                        String cat = safeStr(g.getCategoryName(), "");
+                                        if (cat.isEmpty()) continue;
+
+                                        long from = (g.getStartDate() > 0) ? g.getStartDate() : 0L;
+                                        long to   = (g.getDeadline() > 0) ? g.getDeadline() : Long.MAX_VALUE;
+
+                                        double spent = 0;
+                                        for (Expense ex : expenses) {
+                                            if (ex == null) continue;
+                                            if (ex.getCategory() == null) continue;
+
+                                            if (!ex.getCategory().trim().equalsIgnoreCase(cat)) continue;
+
+                                            long d = ex.getDate();
+                                            if (d < from || d > to) continue;
+
+                                            spent += Math.abs(ex.getAmount());
+                                        }
+
+                                        budgetSpentMap.put(g.getId(), spent);
+                                    }
+                                }
+
+                                // עדכון currentAmount לכל יעד לפי סוג
                                 for (Goal g : goalList) {
-                                    if (g == null) continue;
-                                    String gid = g.getId();
-                                    double net = 0;
-                                    if (gid != null && goalNetMap.containsKey(gid)) net = goalNetMap.get(gid);
-                                    g.setCurrentAmount(net);
+                                    if (g == null || g.getId() == null) continue;
+
+                                    String type = safeType(g.getType());
+
+                                    if (Goal.TYPE_SAVINGS.equals(type)) {
+                                        double net = savingsNetMap.containsKey(g.getId()) ? savingsNetMap.get(g.getId()) : 0.0;
+                                        g.setCurrentAmount(net + Math.max(0, g.getBaseAmount()));
+                                    } else if (Goal.TYPE_BUDGET.equals(type)) {
+                                        double spent = budgetSpentMap.containsKey(g.getId()) ? budgetSpentMap.get(g.getId()) : 0.0;
+                                        g.setCurrentAmount(spent);
+                                    } else {
+                                        // fallback ליעדים ישנים
+                                        double net = savingsNetMap.containsKey(g.getId()) ? savingsNetMap.get(g.getId()) : 0.0;
+                                        g.setType(Goal.TYPE_SAVINGS);
+                                        g.setCurrentAmount(net + Math.max(0, g.getBaseAmount()));
+                                    }
                                 }
 
                                 adapter.setData(goalList);
@@ -173,54 +237,89 @@ public class goals extends AppCompatActivity {
 
                             @Override
                             public void onFailed(Exception e) {
-                                Snackbar.make(rvGoals, "שגיאה בטעינת יעדים: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
+                                Snackbar.make(rvGoals, "שגיאה בטעינת יעדים: " + safeErr(e), Snackbar.LENGTH_LONG).show();
                             }
                         });
                     }
 
                     @Override
                     public void onFailed(Exception e) {
-                        Snackbar.make(rvGoals, "שגיאה בטעינת הוצאות: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
+                        Snackbar.make(rvGoals, "שגיאה בטעינת הוצאות: " + safeErr(e), Snackbar.LENGTH_LONG).show();
                     }
                 });
             }
 
             @Override
             public void onFailed(Exception e) {
-                Snackbar.make(rvGoals, "שגיאה בטעינת הכנסות: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
+                Snackbar.make(rvGoals, "שגיאה בטעינת הכנסות: " + safeErr(e), Snackbar.LENGTH_LONG).show();
             }
         });
     }
 
-    private void addToMap(String goalId, double delta) {
-        Double cur = goalNetMap.get(goalId);
+    private void addToMap(HashMap<String, Double> map, String key, double delta) {
+        Double cur = map.get(key);
         if (cur == null) cur = 0.0;
-        goalNetMap.put(goalId, cur + delta);
+        map.put(key, cur + delta);
     }
 
     private void updateSummary(List<Goal> list) {
-        int total = list.size();
+        int total = (list == null) ? 0 : list.size();
         int done = 0;
-        for (Goal g : list) {
-            if (g != null && g.isDone()) done++;
+        if (list != null) {
+            for (Goal g : list) {
+                if (g != null && g.isDone()) done++;
+            }
         }
         tvGoalsSummary.setText(total + " יעדים • " + done + " הושגו");
     }
 
-    // =========================================
-    // ADD GOAL
-    // =========================================
+    private String safeType(String type) {
+        if (type == null || type.trim().isEmpty()) return Goal.TYPE_SAVINGS;
+        return type.trim();
+    }
+
+    // ============================================================
+    // ADD GOAL DIALOG
+    // ============================================================
     private void showAddGoalDialog() {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_add_goal, null);
 
         TextInputEditText etName = view.findViewById(R.id.etGoalName);
         TextInputEditText etTarget = view.findViewById(R.id.etTarget);
-        TextInputEditText etCurrent = view.findViewById(R.id.etCurrent);
         TextInputEditText etDeadline = view.findViewById(R.id.etDeadline);
 
-        final long[] deadlineMillis = {0L};
+        TextInputLayout inputBudgetCategory = view.findViewById(R.id.inputBudgetCategory);
+        MaterialAutoCompleteTextView actBudgetCategory = view.findViewById(R.id.actBudgetCategory);
 
+        TextInputLayout inputBaseAmount = view.findViewById(R.id.inputBaseAmount);
+        TextInputEditText etBaseAmount = view.findViewById(R.id.etBaseAmount);
+
+        com.google.android.material.button.MaterialButtonToggleGroup toggle =
+                view.findViewById(R.id.toggleGoalType);
+
+        // ---- default = savings
+        toggle.check(R.id.btnTypeSavings);
+        inputBaseAmount.setVisibility(View.VISIBLE);
+        inputBudgetCategory.setVisibility(View.GONE);
+        etDeadline.setText("");
+        etDeadline.setError(null);
+
+        // ---- Budget category dropdown: בחירה בלבד (ללא הקלדה)
+        ArrayAdapter<String> catAdapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_dropdown_item_1line,
+                expenseCategories
+        );
+        actBudgetCategory.setAdapter(catAdapter);
+        actBudgetCategory.setKeyListener(null);                 // אין הקלדה
+        actBudgetCategory.setOnClickListener(v -> actBudgetCategory.showDropDown()); // תמיד דרופדאון
+
+        // ---- DatePicker: רק לחיסכון
+        final long[] deadlineMillis = {0L};
+        etDeadline.setFocusable(false);
         etDeadline.setOnClickListener(v -> {
+            if (toggle.getCheckedButtonId() != R.id.btnTypeSavings) return;
+
             Calendar c = Calendar.getInstance();
             DatePickerDialog dialog = new DatePickerDialog(
                     goals.this,
@@ -240,6 +339,30 @@ public class goals extends AppCompatActivity {
             dialog.show();
         });
 
+        // ---- toggle UI
+        toggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) return;
+
+            if (checkedId == R.id.btnTypeSavings) {
+                inputBaseAmount.setVisibility(View.VISIBLE);
+                inputBudgetCategory.setVisibility(View.GONE);
+                etDeadline.setHint("תאריך יעד");
+                etDeadline.setError(null);
+                etDeadline.setText("");
+                deadlineMillis[0] = 0L;
+
+            } else if (checkedId == R.id.btnTypeBudget) {
+                inputBaseAmount.setVisibility(View.GONE);
+                inputBudgetCategory.setVisibility(View.VISIBLE);
+
+                // ב-budget: לא בוחרים תאריך כאן (המשתמש יבחר חודש/טווח בתפריט מסודר)
+                etDeadline.setHint("לא חובה (הטווח ייבחר בהמשך)");
+                etDeadline.setError(null);
+                etDeadline.setText("");
+                deadlineMillis[0] = 0L;
+            }
+        });
+
         AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("הוספת יעד")
                 .setView(view)
@@ -249,59 +372,278 @@ public class goals extends AppCompatActivity {
 
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
 
+            String uid = getUid();
+            if (uid == null) {
+                Toast.makeText(goals.this, "שגיאה: משתמש לא מחובר", Toast.LENGTH_LONG).show();
+                return;
+            }
+
             String name = safe(etName);
             String targetStr = safe(etTarget);
-            String currentStr = safe(etCurrent);
 
             if (name.isEmpty()) { etName.setError("נדרש שם יעד"); return; }
-            if (targetStr.isEmpty()) { etTarget.setError("נדרש סכום יעד"); return; }
+            if (targetStr.isEmpty()) { etTarget.setError("נדרש סכום"); return; }
 
             double target;
             try { target = Double.parseDouble(targetStr); }
             catch (Exception e) { etTarget.setError("סכום לא תקין"); return; }
 
-            double current = 0;
-            if (!currentStr.isEmpty()) {
-                try { current = Double.parseDouble(currentStr); }
-                catch (Exception e) { etCurrent.setError("סכום לא תקין"); return; }
+            boolean isSavings = (toggle.getCheckedButtonId() == R.id.btnTypeSavings);
+            boolean isBudget  = (toggle.getCheckedButtonId() == R.id.btnTypeBudget);
+
+            if (isSavings) {
+                // חיסכון: חייב deadline
+                if (deadlineMillis[0] == 0L) {
+                    etDeadline.setError("בחר תאריך יעד");
+                    return;
+                }
+
+                Goal g = new Goal();
+                g.setUserId(uid);
+                g.setId(null);
+                g.setName(name);
+                g.setType(Goal.TYPE_SAVINGS);
+                g.setTargetAmount(target);
+                g.setDeadline(deadlineMillis[0]);
+                g.setStartDate(0L);
+                g.setCategoryName(null);
+                g.setDone(false);
+
+                double base = 0;
+                String baseStr = safe(etBaseAmount);
+                if (!baseStr.isEmpty()) {
+                    try { base = Double.parseDouble(baseStr); }
+                    catch (Exception e) { etBaseAmount.setError("סכום לא תקין"); return; }
+                }
+                g.setBaseAmount(Math.max(0, base));
+                g.setCurrentAmount(0);
+
+                DatabaseService.getInstance().createNewGoal(g, new DatabaseService.DatabaseCallback<Void>() {
+                    @Override public void onCompleted(Void object) {
+                        Toast.makeText(goals.this, "היעד נשמר!", Toast.LENGTH_SHORT).show();
+                        dialog.dismiss();
+                        loadAllAndRender();
+                    }
+                    @Override public void onFailed(Exception e) {
+                        Toast.makeText(goals.this, "שגיאה: " + safeErr(e), Toast.LENGTH_LONG).show();
+                    }
+                });
+
+            } else if (isBudget) {
+                // budget: חייב קטגוריה מהדרופדאון
+                String cat = actBudgetCategory.getText() == null ? "" : actBudgetCategory.getText().toString().trim();
+                if (cat.isEmpty()) {
+                    actBudgetCategory.setError("בחר קטגוריה");
+                    return;
+                }
+
+                // בחירת חודש/טווח ואז יצירה ושמירה
+                showBudgetModePicker(uid, name, target, cat, dialog);
             }
-
-            String uid = getUid();
-            if (uid == null) { Toast.makeText(goals.this, "שגיאה: משתמש לא מחובר", Toast.LENGTH_LONG).show(); return; }
-
-            Goal g = new Goal();
-            g.setUserId(uid);
-            g.setId(null); // DatabaseService ייצור pushId
-            g.setName(name);
-            g.setTargetAmount(target);
-            g.setCurrentAmount(0); // ההתקדמות מחושבת מהעסקאות
-            g.setDeadline(deadlineMillis[0]);
-            g.setDone(false);
-
-            DatabaseService.getInstance().createNewGoal(g, new DatabaseService.DatabaseCallback<Void>() {
-                @Override public void onCompleted(Void object) {
-                    Toast.makeText(goals.this, "היעד נשמר!", Toast.LENGTH_SHORT).show();
-                    dialog.dismiss();
-                    loadAllAndRender();
-                }
-                @Override public void onFailed(Exception e) {
-                    Toast.makeText(goals.this, "שגיאה: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                }
-            });
-
         }));
 
         dialog.show();
     }
 
-    private String safe(TextInputEditText et) {
-        if (et == null || et.getText() == null) return "";
-        return et.getText().toString().trim();
+    // ============================================================
+    // Budget mode picker (Monthly / Range)
+    // ============================================================
+    private void showBudgetModePicker(String uid, String name, double target, String category, AlertDialog parentDialog) {
+        String[] options = {"חודשי", "טווח תאריכים"};
+
+        new AlertDialog.Builder(this)
+                .setTitle("יעד מגבלת הוצאה - בחירת מצב")
+                .setItems(options, (d, which) -> {
+                    if (which == 0) {
+                        long[] range = getCurrentMonthRange();
+                        createAndSaveBudgetGoal(uid, name, target, category, range[0], range[1], parentDialog);
+                    } else {
+                        pickBudgetRange((startMillis, endMillis) ->
+                                createAndSaveBudgetGoal(uid, name, target, category, startMillis, endMillis, parentDialog)
+                        );
+                    }
+                })
+                .setNegativeButton("ביטול", null)
+                .show();
     }
 
-    // =========================================
-    // Deposit / Withdraw -> create Income/Expense with goalId
-    // =========================================
+    private void createAndSaveBudgetGoal(String uid,
+                                         String name,
+                                         double target,
+                                         String category,
+                                         long startMillis,
+                                         long endMillis,
+                                         AlertDialog parentDialog) {
+
+        Goal g = new Goal();
+        g.setUserId(uid);
+        g.setId(null);
+        g.setName(name);
+        g.setType(Goal.TYPE_BUDGET);
+        g.setTargetAmount(target);
+        g.setCategoryName(category);
+        g.setBaseAmount(0);
+        g.setStartDate(startMillis);
+        g.setDeadline(endMillis);
+        g.setDone(false);
+        g.setCurrentAmount(0);
+
+        DatabaseService.getInstance().createNewGoal(g, new DatabaseService.DatabaseCallback<Void>() {
+            @Override public void onCompleted(Void object) {
+                Toast.makeText(goals.this, "היעד נשמר!", Toast.LENGTH_SHORT).show();
+                if (parentDialog != null && parentDialog.isShowing()) parentDialog.dismiss();
+                loadAllAndRender();
+            }
+
+            @Override public void onFailed(Exception e) {
+                Toast.makeText(goals.this, "שגיאה: " + safeErr(e), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private long[] getCurrentMonthRange() {
+        Calendar cal = Calendar.getInstance();
+
+        Calendar start = Calendar.getInstance();
+        start.set(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), 1, 0, 0, 0);
+        start.set(Calendar.MILLISECOND, 0);
+
+        Calendar end = Calendar.getInstance();
+        end.set(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH),
+                cal.getActualMaximum(Calendar.DAY_OF_MONTH), 23, 59, 59);
+        end.set(Calendar.MILLISECOND, 999);
+
+        return new long[]{start.getTimeInMillis(), end.getTimeInMillis()};
+    }
+
+    // ============================================================
+    // Configure Budget (כפתור "הגדר" בכרטיס)
+    // ============================================================
+    private void showConfigureBudgetDialog(Goal g) {
+        if (g == null || g.getId() == null) return;
+
+        String[] options = {"חודשי", "טווח תאריכים"};
+
+        new AlertDialog.Builder(this)
+                .setTitle("הגדרת טווח ליעד: " + safeStr(g.getName(), "יעד"))
+                .setItems(options, (d, which) -> {
+                    if (which == 0) {
+                        long[] range = getCurrentMonthRange();
+                        g.setStartDate(range[0]);
+                        g.setDeadline(range[1]);
+
+                        DatabaseService.getInstance().createNewGoal(g, new DatabaseService.DatabaseCallback<Void>() {
+                            @Override public void onCompleted(Void object) { loadAllAndRender(); }
+                            @Override public void onFailed(Exception e) {
+                                Snackbar.make(rvGoals, "שגיאה בשמירה: " + safeErr(e), Snackbar.LENGTH_LONG).show();
+                            }
+                        });
+
+                    } else {
+                        pickBudgetRange((startMillis, endMillis) -> {
+                            g.setStartDate(startMillis);
+                            g.setDeadline(endMillis);
+
+                            DatabaseService.getInstance().createNewGoal(g, new DatabaseService.DatabaseCallback<Void>() {
+                                @Override public void onCompleted(Void object) { loadAllAndRender(); }
+                                @Override public void onFailed(Exception e) {
+                                    Snackbar.make(rvGoals, "שגיאה בשמירה: " + safeErr(e), Snackbar.LENGTH_LONG).show();
+                                }
+                            });
+                        });
+                    }
+                })
+                .setNegativeButton("ביטול", null)
+                .show();
+    }
+
+    private interface RangeCallback {
+        void onPicked(long startMillis, long endMillis);
+    }
+
+    private void pickBudgetRange(@NonNull RangeCallback cb) {
+        Calendar now = Calendar.getInstance();
+        final long[] startMillis = {0L};
+
+        DatePickerDialog startDialog = new DatePickerDialog(
+                this,
+                (dp, y, m, day) -> {
+                    Calendar start = Calendar.getInstance();
+                    start.set(y, m, day, 0, 0, 0);
+                    start.set(Calendar.MILLISECOND, 0);
+                    startMillis[0] = start.getTimeInMillis();
+
+                    DatePickerDialog endDialog = new DatePickerDialog(
+                            this,
+                            (dp2, y2, m2, day2) -> {
+                                Calendar end = Calendar.getInstance();
+                                end.set(y2, m2, day2, 23, 59, 59);
+                                end.set(Calendar.MILLISECOND, 999);
+                                long endMillis = end.getTimeInMillis();
+
+                                if (endMillis < startMillis[0]) {
+                                    Toast.makeText(this, "תאריך סיום חייב להיות אחרי תאריך התחלה", Toast.LENGTH_LONG).show();
+                                    return;
+                                }
+
+                                cb.onPicked(startMillis[0], endMillis);
+                            },
+                            now.get(Calendar.YEAR),
+                            now.get(Calendar.MONTH),
+                            now.get(Calendar.DAY_OF_MONTH)
+                    );
+
+                    endDialog.show();
+                },
+                now.get(Calendar.YEAR),
+                now.get(Calendar.MONTH),
+                now.get(Calendar.DAY_OF_MONTH)
+        );
+
+        startDialog.show();
+    }
+
+    // ============================================================
+    // preload categories for budget (base 10 + user categories)
+    // ============================================================
+    private void preloadExpenseCategories(String uid) {
+        expenseCategories.clear();
+
+        // סט בסיס מצומצם עד 10
+        expenseCategories.add("מזון");
+        expenseCategories.add("רכב");
+        expenseCategories.add("בילויים");
+        expenseCategories.add("בריאות");
+        expenseCategories.add("לימודים");
+        expenseCategories.add("דיור");
+        expenseCategories.add("חשבונות");
+        expenseCategories.add("ביגוד");
+        expenseCategories.add("נסיעות");
+        expenseCategories.add("אחר");
+
+        DatabaseService.getInstance().getCategoryList(uid, "expense", new DatabaseService.DatabaseCallback<List<Category>>() {
+            @Override
+            public void onCompleted(List<Category> list) {
+                if (list != null) {
+                    for (Category c : list) {
+                        if (c == null || c.getName() == null) continue;
+                        String n = c.getName().trim();
+                        if (n.isEmpty()) continue;
+                        if (!expenseCategories.contains(n)) expenseCategories.add(0, n);
+                    }
+                }
+            }
+
+            @Override
+            public void onFailed(Exception e) {
+                // נשאר עם הבסיס
+            }
+        });
+    }
+
+    // ============================================================
+    // deposit/withdraw for savings only
+    // ============================================================
     private void showMoneyDialog(Goal goal, boolean isDeposit) {
         if (goal == null || goal.getId() == null) return;
 
@@ -311,9 +653,10 @@ public class goals extends AppCompatActivity {
         String title = isDeposit ? "הפקדה ליעד" : "משיכה מהיעד";
 
         new AlertDialog.Builder(this)
-                .setTitle(title + ": " + goal.getName())
+                .setTitle(title + ": " + safeStr(goal.getName(), "יעד"))
                 .setView(v)
                 .setPositiveButton("שמור", (d, w) -> {
+
                     String s = etAmount.getText() == null ? "" : etAmount.getText().toString().trim();
                     if (s.isEmpty()) { Toast.makeText(this, "הזן סכום", Toast.LENGTH_SHORT).show(); return; }
 
@@ -330,7 +673,7 @@ public class goals extends AppCompatActivity {
                         Income in = new Income();
                         in.setId(null);
                         in.setUserId(uid);
-                        in.setSource("הפקדה ליעד: " + goal.getName());
+                        in.setSource("הפקדה ליעד: " + safeStr(goal.getName(), "יעד"));
                         in.setAmount(Math.abs(amount));
                         in.setDate(now);
                         in.setGoalId(goal.getId());
@@ -338,7 +681,7 @@ public class goals extends AppCompatActivity {
                         DatabaseService.getInstance().newIncome(in, new DatabaseService.DatabaseCallback<Void>() {
                             @Override public void onCompleted(Void object) { loadAllAndRender(); }
                             @Override public void onFailed(Exception e) {
-                                Snackbar.make(rvGoals, "שגיאה בהפקדה: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
+                                Snackbar.make(rvGoals, "שגיאה בהפקדה: " + safeErr(e), Snackbar.LENGTH_LONG).show();
                             }
                         });
 
@@ -346,7 +689,7 @@ public class goals extends AppCompatActivity {
                         Expense ex = new Expense();
                         ex.setId(null);
                         ex.setUserId(uid);
-                        ex.setTitle("משיכה מיעד: " + goal.getName());
+                        ex.setTitle("משיכה מיעד: " + safeStr(goal.getName(), "יעד"));
                         ex.setCategory("יעדים");
                         ex.setAmount(Math.abs(amount));
                         ex.setDate(now);
@@ -355,7 +698,7 @@ public class goals extends AppCompatActivity {
                         DatabaseService.getInstance().newExpense(ex, new DatabaseService.DatabaseCallback<Void>() {
                             @Override public void onCompleted(Void object) { loadAllAndRender(); }
                             @Override public void onFailed(Exception e) {
-                                Snackbar.make(rvGoals, "שגיאה במשיכה: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
+                                Snackbar.make(rvGoals, "שגיאה במשיכה: " + safeErr(e), Snackbar.LENGTH_LONG).show();
                             }
                         });
                     }
@@ -364,11 +707,13 @@ public class goals extends AppCompatActivity {
                 .show();
     }
 
-    // =========================================
-    // DELETE GOAL
-    // =========================================
+    // ============================================================
+    // delete goal
+    // ============================================================
     private void confirmDelete(Goal g) {
-        String name = (g.getName() == null || g.getName().isEmpty()) ? "יעד" : g.getName();
+        if (g == null) return;
+
+        String name = safeStr(g.getName(), "יעד");
         new AlertDialog.Builder(this)
                 .setTitle("מחיקת יעד")
                 .setMessage("למחוק את היעד \"" + name + "\"?\n(העסקאות הקשורות יישארו בהיסטוריה)")
@@ -384,8 +729,32 @@ public class goals extends AppCompatActivity {
         DatabaseService.getInstance().deleteGoal(uid, g.getId(), new DatabaseService.DatabaseCallback<Void>() {
             @Override public void onCompleted(Void object) { loadAllAndRender(); }
             @Override public void onFailed(Exception e) {
-                Snackbar.make(rvGoals, "שגיאה במחיקה: " + e.getMessage(), Snackbar.LENGTH_LONG).show();
+                Snackbar.make(rvGoals, "שגיאה במחיקה: " + safeErr(e), Snackbar.LENGTH_LONG).show();
             }
         });
+    }
+
+    // ============================================================
+    // small helpers
+    // ============================================================
+    private String safe(TextInputEditText et) {
+        if (et == null || et.getText() == null) return "";
+        return et.getText().toString().trim();
+    }
+
+    private String safeStr(String s, String fallback) {
+        if (s == null) return fallback;
+        s = s.trim();
+        return s.isEmpty() ? fallback : s;
+    }
+
+    private boolean isEmpty(String s) {
+        return s == null || s.trim().isEmpty();
+    }
+
+    private String safeErr(Exception e) {
+        if (e == null) return "";
+        String m = e.getMessage();
+        return (m == null) ? "" : m;
     }
 }

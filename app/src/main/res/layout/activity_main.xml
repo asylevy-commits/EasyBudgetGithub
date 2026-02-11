@@ -6,81 +6,97 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
+    android:background="#F9FAFB"
     tools:context=".ui.MainActivity">
 
-    <!-- לוגו -->
-    <ImageView
-        android:id="@+id/logoImage"
-        android:layout_width="260dp"
-        android:layout_height="220dp"
-        android:layout_marginTop="100dp"
-        android:contentDescription="EasyBudget Logo"
-        android:src="@drawable/logo"
+    <!-- Title -->
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="EasyBudget"
+        android:textSize="38sp"
+        android:textStyle="bold"
+        android:textColor="#111827"
+        android:fontFamily="sans-serif"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/tvSubtitle"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintVertical_chainStyle="packed" />
+
+    <!-- Subtitle -->
+    <TextView
+        android:id="@+id/tvSubtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Finance made simple."
+        android:textSize="16sp"
+        android:textColor="#6B7280"
+        android:fontFamily="sans-serif"
+        android:layout_marginTop="6dp"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle"
+        app:layout_constraintBottom_toTopOf="@id/btnLogin"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- כפתור התחברות -->
+    <!-- Login Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnLogin"
-        style="?attr/materialButtonOutlinedStyle"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="58dp"
         android:layout_marginHorizontal="40dp"
-        android:layout_marginTop="40dp"
-        android:backgroundTint="#4CAF50"
-        android:elevation="6dp"
-        android:paddingVertical="14dp"
-        android:text="התחברות"
+        android:layout_marginTop="36dp"
+        android:text="Login"
         android:textAllCaps="false"
+        android:textSize="16sp"
+        android:textStyle="bold"
         android:textColor="@android:color/white"
-        android:textSize="18sp"
-        app:cornerRadius="30dp"
-        app:icon="@drawable/door"
-        app:iconGravity="textStart"
-        app:iconPadding="12dp"
-        app:layout_constraintTop_toBottomOf="@id/logoImage"
+        app:backgroundTint="#22C55E"
+        app:cornerRadius="100dp"
+        app:elevation="8dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        app:layout_constraintTop_toBottomOf="@id/tvSubtitle"
+        app:layout_constraintBottom_toTopOf="@id/btnRegister"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- כפתור הרשמה -->
+    <!-- Sign Up Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnRegister"
-        style="?attr/materialButtonOutlinedStyle"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
+        android:layout_height="58dp"
         android:layout_marginHorizontal="40dp"
-        android:layout_marginTop="16dp"
-        android:backgroundTint="#E8F5E9"
-        android:elevation="4dp"
-        android:paddingVertical="14dp"
-        android:text="הרשמה"
+        android:layout_marginTop="14dp"
+        android:text="Sign Up"
         android:textAllCaps="false"
-        android:textColor="#4CAF50"
-        android:textSize="18sp"
-        app:cornerRadius="30dp"
-        app:icon="@drawable/user"
-        app:iconGravity="textStart"
-        app:iconPadding="12dp"
-        app:strokeColor="#4CAF50"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="#22C55E"
+        app:backgroundTint="#E9F9EF"
+        app:cornerRadius="100dp"
+        app:strokeColor="#3322C55E"
         app:strokeWidth="2dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
         app:layout_constraintTop_toBottomOf="@id/btnLogin"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- תחתית -->
+    <!-- Footer -->
     <TextView
         android:id="@+id/footerText"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="EasyBudget © 2025"
-        android:textSize="14sp"
-        android:textColor="#9E9E9E"
-        android:fontFamily="sans-serif-light"
+        android:textSize="13sp"
+        android:textColor="#9CA3AF"
+        android:fontFamily="sans-serif"
+        android:layout_marginBottom="26dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_marginBottom="24dp" />
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

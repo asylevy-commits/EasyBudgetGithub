@@ -1,236 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF">
+    android:layoutDirection="rtl"
+    android:background="#F6F7FB">
 
-    <LinearLayout
-        android:id="@+id/main"
-        android:layout_width="match_parent"
+    <!-- כותרת -->
+    <!-- כותרת (כמו ב-HTML) -->
+    <TextView
+        android:id="@+id/tvWelcome"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp"
-        android:gravity="center_horizontal">
+        android:text="שלום! 👋"
+        android:textSize="36sp"
+        android:textStyle="bold"
+        android:textColor="#34C759"
+        android:fontFamily="@font/heebo"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="28dp"/>
 
-        <!-- כותרת -->
-        <TextView
-            android:id="@+id/tvWelcome"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="👋 שלום!"
-            android:textSize="32sp"
-            android:textStyle="bold"
-            android:textColor="#4CAF50"
-            android:gravity="center"/>
+    <TextView
+        android:id="@+id/tvSub"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="איך אפשר לעזור היום?"
+        android:textSize="18sp"
+        android:textColor="#6B7280"
+        android:fontFamily="@font/heebo"
+        app:layout_constraintTop_toBottomOf="@id/tvWelcome"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="6dp"/>
 
-        <TextView
-            android:id="@+id/tvSub"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="איך אפשר לעזור היום?"
-            android:textSize="18sp"
-            android:textColor="#555555"
-            android:layout_marginTop="6dp"
-            android:gravity="center" />
 
-        <!-- GRID של 2 כפתורים בכל שורה -->
-        <GridLayout
-            android:id="@+id/gridButtons"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:columnCount="2"
-            android:useDefaultMargins="true">
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvHome"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="16dp"
+        android:clipToPadding="false"
+        app:layout_constraintTop_toBottomOf="@id/tvSub"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"/>
 
-            <!-- === כפתור 1 === -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnMonthly"
-                android:layout_width="0dp"
-                android:layout_height="90dp"
-                android:layout_margin="6dp"
-                android:layout_columnWeight="1"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp"
-                app:cardBackgroundColor="#E8F5E9"
-                android:foreground="?android:attr/selectableItemBackground"
-                android:clickable="true">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:text="📊 סיכום תקופתי"
-                    android:textColor="#4CAF50"
-                    android:textSize="18sp"/>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- === כפתור 2 === -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnAlerts"
-                android:layout_width="0dp"
-                android:layout_height="90dp"
-                android:layout_margin="6dp"
-                android:layout_columnWeight="1"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp"
-                app:cardBackgroundColor="#E8F5E9"
-                android:clickable="true"
-                android:foreground="?android:attr/selectableItemBackground">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:text="🔔 התראות"
-                    android:textColor="#4CAF50"
-                    android:textSize="18sp"/>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- === כפתור 3 === -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnExpenses"
-                android:layout_width="0dp"
-                android:layout_height="90dp"
-                android:layout_margin="6dp"
-                android:layout_columnWeight="1"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp"
-                app:cardBackgroundColor="#E8F5E9"
-                android:clickable="true"
-                android:foreground="?android:attr/selectableItemBackground">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:text="👛 הוצאות"
-                    android:textColor="#4CAF50"
-                    android:textSize="18sp"/>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- === כפתור 4 === -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnIncomes"
-                android:layout_width="0dp"
-                android:layout_height="90dp"
-                android:layout_margin="6dp"
-                android:layout_columnWeight="1"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp"
-                app:cardBackgroundColor="#E8F5E9"
-                android:clickable="true"
-                android:foreground="?android:attr/selectableItemBackground">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:text="💰 הכנסות"
-                    android:textColor="#4CAF50"
-                    android:textSize="18sp"/>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- === כפתור 5 === -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnGoals"
-                android:layout_width="0dp"
-                android:layout_height="90dp"
-                android:layout_margin="6dp"
-                android:layout_columnWeight="1"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp"
-                app:cardBackgroundColor="#E8F5E9"
-                android:clickable="true"
-                android:foreground="?android:attr/selectableItemBackground">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:text="🎯 יעדים"
-                    android:textColor="#4CAF50"
-                    android:textSize="18sp"/>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- === כפתור 6 === -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnHistory"
-                android:layout_width="0dp"
-                android:layout_height="90dp"
-                android:layout_margin="6dp"
-                android:layout_columnWeight="1"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp"
-                app:cardBackgroundColor="#E8F5E9"
-                android:clickable="true"
-                android:foreground="?android:attr/selectableItemBackground">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:text="📜 היסטוריה"
-                    android:textColor="#4CAF50"
-                    android:textSize="18sp"/>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- === כפתור 7 === -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnCategories"
-                android:layout_width="0dp"
-                android:layout_height="90dp"
-                android:layout_margin="6dp"
-                android:layout_columnWeight="1"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp"
-                app:cardBackgroundColor="#E8F5E9"
-                android:clickable="true"
-                android:foreground="?android:attr/selectableItemBackground">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:text="🧩 קטגוריות"
-                    android:textColor="#4CAF50"
-                    android:textSize="18sp"/>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- === כפתור 8 === -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/btnSettings"
-                android:layout_width="0dp"
-                android:layout_height="90dp"
-                android:layout_margin="6dp"
-                android:layout_columnWeight="1"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="3dp"
-                app:cardBackgroundColor="#E8F5E9"
-                android:clickable="true"
-                android:foreground="?android:attr/selectableItemBackground">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:text="⚙️ הגדרות"
-                    android:textColor="#4CAF50"
-                    android:textSize="18sp"/>
-            </com.google.android.material.card.MaterialCardView>
-
-        </GridLayout>
-
-        <!-- FAB -->
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fabAdd"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            app:backgroundTint="#4CAF50"
-            app:tint="#FFFFFF"
-            android:src="@android:drawable/ic_input_add" />
-
-    </LinearLayout>
-
-</ScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

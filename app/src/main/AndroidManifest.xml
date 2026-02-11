@@ -1,18 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
-    <!-- הרשאות -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.CAMERA" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
 
     <application
+        android:name=".EasyBudgetApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -22,20 +26,39 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EasyBudget">
         <activity
+            android:name=".ui.backup_restore"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings"
+            android:exported="false" />
+        <activity
+            android:name=".ui.pdf"
+            android:exported="false" />
+        <activity
+            android:name=".ui.activity_quick_add_expense"
+            android:exported="false" />
+        <activity
+            android:name=".ui.transactions"
+            android:exported="false" />
+        <activity
+            android:name=".ui.categories"
+            android:exported="false" />
+        <activity
             android:name=".ui.alerts"
             android:exported="false" />
         <activity
             android:name=".ui.goals"
             android:exported="false" />
         <activity
-            android:name=".ui.monthsummary"
+            android:name=".ui.periodsummary"
             android:exported="false" />
         <activity
             android:name=".ui.viewincomes"
             android:exported="false" />
         <activity
             android:name=".ui.viewexpenses"
-            android:exported="false" /> <!-- SPLASH (LAUNCHER) -->
+            android:exported="false" />
         <activity
             android:name=".ui.SplashPage"
             android:exported="true"
@@ -45,37 +68,59 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity> <!-- MAIN -->
+        </activity>
         <activity
             android:name=".ui.MainActivity"
-            android:exported="false" /> <!-- HOMEPAGE -->
+            android:exported="false" />
         <activity
             android:name=".ui.mainhomepage"
-            android:exported="false" /> <!-- ✅ MABAT AL (היה חסר!) -->
+            android:exported="false" />
         <activity
             android:name=".ui.mabat_al"
-            android:exported="false" /> <!-- CHANGE USER -->
+            android:exported="false" />
         <activity
             android:name=".ui.changeuser"
-            android:exported="false" /> <!-- VIEW USERS -->
+            android:exported="false" />
         <activity
             android:name=".ui.viewusers"
-            android:exported="false" /> <!-- ADMIN -->
+            android:exported="false" />
         <activity
             android:name=".ui.adminactivity"
-            android:exported="false" /> <!-- ADD INCOME -->
+            android:exported="false" />
         <activity
             android:name=".ui.add_income"
-            android:exported="false" /> <!-- ADD EXPENSE -->
+            android:exported="false" />
         <activity
             android:name=".ui.add_expense"
-            android:exported="false" /> <!-- LOGIN -->
+            android:exported="false" />
         <activity
             android:name=".ui.login"
-            android:exported="false" /> <!-- REGISTER -->
+            android:exported="false" />
         <activity
             android:name=".ui.Register"
             android:exported="false" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.provider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider> <!-- Backup & Restore -->
+
+        <receiver
+            android:name=".widget.BudgetWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/budget_widget_info" />
+        </receiver>
     </application>
 
 </manifest>

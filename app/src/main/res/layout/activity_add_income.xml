@@ -1,19 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="24dp"
     android:background="#FFFFFF"
-    android:layoutDirection="rtl"
-    tools:context=".ui.add_income">
+    android:layoutDirection="rtl">
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/main"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layoutDirection="rtl">
+        android:layout_height="wrap_content">
 
         <!-- כותרת -->
         <TextView
@@ -21,21 +17,19 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="הוספת הכנסה"
-            android:textColor="#212121"
-            android:textSize="32sp"
+            android:textSize="30sp"
             android:textStyle="bold"
-            android:layout_marginTop="16dp"
-            android:textAlignment="viewEnd"
+            android:textColor="#212121"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            app:layout_constraintStart_toStartOf="parent"/>
 
-        <!-- שם הכנסה -->
+        <!-- שם -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/inputIncomeName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="24dp"
             app:layout_constraintTop_toBottomOf="@id/tvTitleIncome"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
@@ -44,10 +38,7 @@
                 android:id="@+id/etIncomeName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="שם ההכנסה"
-                android:inputType="text"
-                android:textDirection="rtl"
-                android:textAlignment="viewEnd"/>
+                android:hint="שם ההכנסה"/>
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- קטגוריה -->
@@ -58,17 +49,18 @@
             android:text="קטגוריה"
             android:textSize="18sp"
             android:textColor="#4CAF50"
-            android:layout_marginTop="20dp"
-            android:textAlignment="viewEnd"
+            android:layout_marginTop="16dp"
             app:layout_constraintTop_toBottomOf="@id/inputIncomeName"
-            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
 
-        <Spinner
-            android:id="@+id/spinnerIncomeCategory"
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/chipGroupIncomeCategories"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            app:singleSelection="true"
+            app:selectionRequired="true"
+            app:chipSpacing="8dp"
             app:layout_constraintTop_toBottomOf="@id/tvIncomeCatLabel"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
@@ -79,7 +71,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
-            app:layout_constraintTop_toBottomOf="@id/spinnerIncomeCategory"
+            app:layout_constraintTop_toBottomOf="@id/chipGroupIncomeCategories"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent">
 
@@ -88,9 +80,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="סכום (₪)"
-                android:inputType="numberDecimal"
-                android:textDirection="rtl"
-                android:textAlignment="viewEnd"/>
+                android:inputType="numberDecimal"/>
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- תאריך -->
@@ -109,61 +99,22 @@
                 android:layout_height="wrap_content"
                 android:hint="תאריך ההכנסה"
                 android:focusable="false"
-                android:clickable="true"
-                android:inputType="none"
-                android:textDirection="rtl"
-                android:textAlignment="viewEnd"/>
+                android:clickable="true"/>
         </com.google.android.material.textfield.TextInputLayout>
-
-        <!-- תמונה -->
-        <TextView
-            android:id="@+id/tvIncomeImageLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="הוספת תמונה (לא חובה)"
-            android:textColor="#4CAF50"
-            android:textSize="18sp"
-            android:layout_marginTop="24dp"
-            app:layout_constraintTop_toBottomOf="@id/inputIncomeDate"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnIncomeSelectImage"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="בחר תמונה"
-            android:layout_marginTop="8dp"
-            app:layout_constraintTop_toBottomOf="@id/tvIncomeImageLabel"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"/>
-
-        <ImageView
-            android:id="@+id/incomePreviewImage"
-            android:layout_width="150dp"
-            android:layout_height="150dp"
-            android:layout_marginTop="12dp"
-            android:background="#EEEEEE"
-            android:scaleType="centerCrop"
-            app:layout_constraintTop_toBottomOf="@id/btnIncomeSelectImage"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"/>
 
         <!-- כפתור שמירה -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveIncome"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:backgroundTint="#4CAF50"
             android:text="הוסף הכנסה"
+            android:layout_marginTop="30dp"
+            android:backgroundTint="#4CAF50"
             android:textColor="@android:color/white"
-            android:textSize="20sp"
-            android:paddingVertical="16dp"
-            app:cornerRadius="30dp"
-            app:layout_constraintTop_toBottomOf="@id/incomePreviewImage"
+            app:layout_constraintTop_toBottomOf="@id/inputIncomeDate"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
+
 </ScrollView>

@@ -1,42 +1,36 @@
 package com.nadav.easybudget.model;
 
 import androidx.annotation.NonNull;
-import androidx.room.ColumnInfo;
-import androidx.room.Entity;
-import androidx.room.PrimaryKey;
 
-@Entity(tableName = "incomes")
 public class Income {
 
-    @PrimaryKey
     @NonNull
     private String id;
 
-    @ColumnInfo(name = "userId")
     private String userId;
-
-    @ColumnInfo(name = "source")
     private String source;
-
-    @ColumnInfo(name = "amount")
     private double amount;
-    @ColumnInfo(name = "goalId")
-    private String goalId;
-
-
-    @ColumnInfo(name = "date")
     private long date;
 
+    // קישור ליעד (יכול להיות null)
+    private String goalId;
+
+    // חובה לפיירבייס
     public Income() {}
 
-    public Income(@NonNull String id, String userId, String source, double amount, long date) {
+    public Income(@NonNull String id, String userId, String source, double amount, long date, String goalId) {
         this.id = id;
         this.userId = userId;
         this.source = source;
         this.amount = amount;
         this.date = date;
+        this.goalId = goalId;
     }
 
+    // אם יש לך שימושים ישנים בקונסטרקטור בלי goalId
+    public Income(@NonNull String id, String userId, String source, double amount, long date) {
+        this(id, userId, source, amount, date, null);
+    }
 
     @NonNull
     public String getId() {
@@ -78,7 +72,19 @@ public class Income {
     public void setDate(long date) {
         this.date = date;
     }
+
     public String getGoalId() { return goalId; }
     public void setGoalId(String goalId) { this.goalId = goalId; }
 
+    @Override
+    public String toString() {
+        return "Income{" +
+                "id='" + id + '\'' +
+                ", userId='" + userId + '\'' +
+                ", source='" + source + '\'' +
+                ", amount=" + amount +
+                ", date=" + date +
+                ", goalId='" + goalId + '\'' +
+                '}';
+    }
 }

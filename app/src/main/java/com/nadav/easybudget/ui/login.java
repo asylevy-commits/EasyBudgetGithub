@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsCompat;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.nadav.easybudget.R;
 
 public class login extends AppCompatActivity {
@@ -26,7 +27,7 @@ public class login extends AppCompatActivity {
     private ProgressDialog progressDialog;
 
     public static final String MyPREFERENCES = "MyPrefs";
-    SharedPreferences sharedpreferences;
+    private SharedPreferences sharedpreferences;
 
     // ADMIN CREDENTIALS
     private static final String ADMIN_EMAIL = "nadvlevy2@gmail.com";
@@ -44,7 +45,6 @@ public class login extends AppCompatActivity {
         });
 
         sharedpreferences = getSharedPreferences(MyPREFERENCES, MODE_PRIVATE);
-
         auth = FirebaseAuth.getInstance();
 
         etEmail = findViewById(R.id.etEmail);
@@ -69,8 +69,8 @@ public class login extends AppCompatActivity {
     }
 
     private void loginUser() {
-        String email = etEmail.getText().toString().trim();
-        String password = etPassword.getText().toString().trim();
+        String email = safeText(etEmail);
+        String password = safeText(etPassword);
 
         if (email.isEmpty() || !Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             etEmail.setError("אימייל לא תקין");
@@ -85,17 +85,23 @@ public class login extends AppCompatActivity {
         progressDialog.show();
 
         auth.signInWithEmailAndPassword(email, password)
-                .addOnSuccessListener(authResult -> {
+                .addOnCompleteListener(task -> {
                     progressDialog.dismiss();
+
+                    if (!task.isSuccessful()) {
+                        String msg = (task.getException() != null) ? task.getException().getMessage() : "שגיאה לא ידועה";
+                        Toast.makeText(login.this, "שגיאה: " + msg, Toast.LENGTH_LONG).show();
+                        return;
+                    }
 
                     SharedPreferences.Editor editor = sharedpreferences.edit();
 
-                    // === ADMIN LOGIN ===
+                    // ✅ ADMIN LOGIN (עדיין דורש גם משתמש אמיתי ב-Firebase)
                     if (email.equals(ADMIN_EMAIL) && password.equals(ADMIN_PASSWORD)) {
 
                         editor.putBoolean("isAdmin", true);
                         editor.putString("email", email);
-                        editor.putString("password", password); // ← save password
+                        editor.putString("password", password);
                         editor.apply();
 
                         Toast.makeText(login.this, "ברוך הבא אדמין!", Toast.LENGTH_SHORT).show();
@@ -106,26 +112,36 @@ public class login extends AppCompatActivity {
                         return;
                     }
 
-                    // === NORMAL USER LOGIN ===
-                    String uid = auth.getCurrentUser().getUid();
+                    // ✅ NORMAL USER LOGIN (בטוח נגד null)
+                    FirebaseUser user = auth.getCurrentUser();
+                    if (user == null) {
+                        Toast.makeText(login.this, "שגיאה: משתמש לא נטען (נסה שוב)", Toast.LENGTH_LONG).show();
+                        return;
+                    }
+
+                    String uid = user.getUid();
+                    if (uid == null || uid.trim().isEmpty()) {
+                        Toast.makeText(login.this, "שגיאה: UID ריק", Toast.LENGTH_LONG).show();
+                        return;
+                    }
 
                     editor.putBoolean("isAdmin", false);
                     editor.putString("uid", uid);
                     editor.putString("email", email);
-                    editor.putString("password", password); // ← save password
+                    editor.putString("password", password);
                     editor.apply();
 
                     Toast.makeText(login.this, "התחברות הצליחה!", Toast.LENGTH_SHORT).show();
 
+                    // ✅ חשוב: לעבור למסך הנכון (אצלך mainhomepage)
                     Intent intent = new Intent(login.this, mainhomepage.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
-
-                })
-                .addOnFailureListener(e -> {
-                    progressDialog.dismiss();
-                    Toast.makeText(login.this,
-                            "שגיאה: " + e.getMessage(), Toast.LENGTH_LONG).show();
                 });
+    }
+
+    private String safeText(TextInputEditText et) {
+        if (et == null || et.getText() == null) return "";
+        return et.getText().toString().trim();
     }
 }

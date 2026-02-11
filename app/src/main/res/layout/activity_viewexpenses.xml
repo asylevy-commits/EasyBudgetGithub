@@ -11,8 +11,8 @@
         android:id="@+id/main"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="#FBFBFB"
-        android:fillViewport="true">
+        android:fillViewport="true"
+        android:background="#FBFBFB">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -30,6 +30,15 @@
                 app:title="הוצאות"
                 app:titleCentered="true"
                 app:titleTextColor="#111827" />
+
+            <!-- ✅ Loading indicator קטן ונקי -->
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/progressTop"
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:trackCornerRadius="10dp" />
 
             <!-- Summary Card -->
             <com.google.android.material.card.MaterialCardView
@@ -76,7 +85,6 @@
                         android:text="סה״כ הוצאות בתקופה שנבחרה"
                         android:textColor="#9CA3AF"
                         android:textSize="12sp" />
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -145,7 +153,6 @@
                         android:layout_width="match_parent"
                         android:layout_height="280dp"
                         android:layout_marginTop="10dp" />
-
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -162,21 +169,105 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
-            <!-- Recycler (לא גולל לבד!) -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvCategories"
+            <!-- ✅ LIST / EMPTY / SKELETON CONTAINER -->
+            <FrameLayout
+                android:id="@+id/listContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp"
-                android:layout_marginTop="8dp"
-                android:nestedScrollingEnabled="false"
-                tools:listitem="@layout/item_category_total" />
+                android:layout_marginTop="8dp">
+
+                <!-- Recycler -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvCategories"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:nestedScrollingEnabled="false"
+                    tools:listitem="@layout/item_category_total" />
+
+                <!-- ✅ Empty State -->
+                <LinearLayout
+                    android:id="@+id/emptyState"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="24dp"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:src="@drawable/ic_wallet"
+                        android:alpha="0.7" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:text="אין הוצאות עדיין"
+                        android:textColor="#111827"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="הוסף הוצאה ראשונה כדי לראות סיכומים וגרפים."
+                        android:textColor="#6B7280"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnEmptyAdd"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="הוסף הוצאה"
+                        app:icon="@android:drawable/ic_input_add" />
+                </LinearLayout>
+
+                <!-- ✅ Skeleton Loading (בלי ספריות) -->
+                <LinearLayout
+                    android:id="@+id/skeleton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="#E5E7EB" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="#E5E7EB" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="#E5E7EB" />
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="52dp"
+                        android:layout_marginBottom="10dp"
+                        android:background="#E5E7EB" />
+
+                </LinearLayout>
+
+            </FrameLayout>
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- ✅ FAB (כדי ש-R.id.fabAddExpense יהיה קיים) -->
+    <!-- FAB -->
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/fabAddExpense"
         android:layout_width="wrap_content"

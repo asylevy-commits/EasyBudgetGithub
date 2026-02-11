@@ -2,4 +2,16 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!-- Background like iOS -->
+    <color name="bg_soft">#F9FAFB</color>
+
+    <!-- Greens -->
+    <color name="green_primary">#22C55E</color>
+    <color name="green_primary_dark">#16A34A</color>
+
+    <!-- Secondary mint -->
+    <color name="mint_bg">#E9F9EF</color>
+
+    <!-- Border (green with alpha) -->
+    <color name="green_border_20">#3322C55E</color>
 </resources>

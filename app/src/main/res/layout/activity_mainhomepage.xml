@@ -41,7 +41,7 @@
     <!-- כפתור הוספת הוצאה -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnAddExpense"
-        style="?attr/materialButtonOutlinedStyle"
+        style="@style/Widget.MaterialComponents.Button"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="40dp"
@@ -61,7 +61,7 @@
     <!-- כפתור הוספת הכנסה -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnAddIncome"
-        style="?attr/materialButtonOutlinedStyle"
+        style="@style/Widget.MaterialComponents.Button"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="40dp"
@@ -81,6 +81,7 @@
     <!-- כפתור מבט על (ריבועי ומעוצב) -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnMabatAl"
+        style="@style/Widget.MaterialComponents.Button"
         android:layout_width="269dp"
         android:layout_height="166dp"
         android:layout_marginHorizontal="20dp"
@@ -100,7 +101,7 @@
     <!-- כפתור חזרה למסך ראשי (בתחתית מעל הפוטר) -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnBackToMain"
-        style="?attr/materialButtonOutlinedStyle"
+        style="@style/Widget.MaterialComponents.Button"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:backgroundTint="#E8F5E9"
