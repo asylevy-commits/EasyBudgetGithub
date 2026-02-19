@@ -26,9 +26,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EasyBudget">
         <activity
+            android:name=".ui.niol"
+            android:exported="false" />
+        <activity
             android:name=".ui.backup_restore"
             android:exported="false" />
-
         <activity
             android:name=".ui.settings"
             android:exported="false" />
@@ -109,7 +111,6 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider> <!-- Backup & Restore -->
-
         <receiver
             android:name=".widget.BudgetWidgetProvider"
             android:exported="true">

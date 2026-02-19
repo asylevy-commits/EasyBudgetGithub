@@ -2,6 +2,7 @@ package com.nadav.easybudget.ui;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,8 +25,8 @@ import java.util.List;
 import java.util.Locale;
 
 public class add_expense extends AppCompatActivity {
-    public static final String EXTRA_EDIT_EXPENSE_ID = "edit_expense_id";
 
+    public static final String EXTRA_EDIT_EXPENSE_ID = "edit_expense_id";
 
     private TextInputEditText etName, etAmount, etDate;
     private ChipGroup chipGroupCategories;
@@ -51,24 +52,28 @@ public class add_expense extends AppCompatActivity {
     }
 
     private void loadCategories() {
-
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
 
         categories.clear();
 
+        // ✅ תמיד מתחילים בברירת מחדל
+        addDefaultCategoriesIfMissing();
+
         DatabaseService.getInstance().getCategoryList(
                 uid,
                 "expense",
                 new DatabaseService.DatabaseCallback<List<Category>>() {
-
                     @Override
                     public void onCompleted(List<Category> list) {
 
                         if (list != null) {
                             for (Category c : list) {
                                 if (c != null && c.getName() != null) {
-                                    categories.add(c.getName().trim());
+                                    String name = c.getName().trim();
+                                    if (!name.isEmpty() && !categories.contains(name)) {
+                                        categories.add(name);
+                                    }
                                 }
                             }
                         }
@@ -78,29 +83,58 @@ public class add_expense extends AppCompatActivity {
 
                     @Override
                     public void onFailed(Exception e) {
+                        // גם אם נכשלה טעינה — לפחות יהיו ברירות מחדל
+                        renderChips();
                         Toast.makeText(add_expense.this,
-                                "שגיאה בטעינת קטגוריות",
+                                "לא נטענו קטגוריות מהשרת — מוצגות ברירות מחדל",
                                 Toast.LENGTH_SHORT).show();
                     }
                 });
     }
 
-    private void renderChips() {
 
+    private void addDefaultCategoriesIfMissing() {
+        // ✅ מוסיפים רק אם חסר (כדי לא למחוק קטגוריות קיימות)
+        addIfMissing("אוכל");
+        addIfMissing("סופר");
+        addIfMissing("תחבורה");
+        addIfMissing("בגדים");
+        addIfMissing("משחקים");
+        addIfMissing("תשלומים");
+        addIfMissing("הזמנות");
+        addIfMissing("לימודים");
+        addIfMissing("קבוע");
+    }
+
+    private void addIfMissing(String name) {
+        if (!categories.contains(name)) categories.add(name);
+    }
+
+
+    private void renderChips() {
         chipGroupCategories.removeAllViews();
+        selectedCategory = null;
 
         for (String cat : categories) {
-
             Chip chip = new Chip(this);
+
+            chip.setId(View.generateViewId()); // ✅ חובה כדי שה־checkedId יהיה תקין
             chip.setText(cat);
             chip.setCheckable(true);
             chip.setClickable(true);
 
+            // אופציונלי – מראה טוב יותר (אם לא מפריע לך)
+            chip.setCheckedIconVisible(true);
+
+            // אפשר לבחור בלחיצה בלי תלות ב-listener
+            chip.setOnClickListener(v -> selectedCategory = cat);
+
             chipGroupCategories.addView(chip);
         }
 
+        // listener רשמי של ChipGroup
         chipGroupCategories.setOnCheckedChangeListener((group, checkedId) -> {
-            if (checkedId != -1) {
+            if (checkedId != View.NO_ID && checkedId != -1) {
                 Chip chip = group.findViewById(checkedId);
                 if (chip != null) {
                     selectedCategory = chip.getText().toString();
@@ -111,6 +145,8 @@ public class add_expense extends AppCompatActivity {
 
     private void setupDatePicker() {
         etDate.setFocusable(false);
+        etDate.setClickable(true);
+
         etDate.setOnClickListener(v -> {
             Calendar c = Calendar.getInstance();
 
@@ -119,6 +155,8 @@ public class add_expense extends AppCompatActivity {
                     (view, y, m, d) -> {
                         Calendar chosen = Calendar.getInstance();
                         chosen.set(y, m, d, 0, 0, 0);
+                        chosen.set(Calendar.MILLISECOND, 0);
+
                         selectedDateMillis = chosen.getTimeInMillis();
 
                         SimpleDateFormat sdf =
@@ -132,16 +170,26 @@ public class add_expense extends AppCompatActivity {
 
             dialog.show();
         });
+
+        // ברירת מחדל: היום
+        Calendar today = Calendar.getInstance();
+        today.set(Calendar.HOUR_OF_DAY, 0);
+        today.set(Calendar.MINUTE, 0);
+        today.set(Calendar.SECOND, 0);
+        today.set(Calendar.MILLISECOND, 0);
+        selectedDateMillis = today.getTimeInMillis();
+
+        SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy", new Locale("he", "IL"));
+        etDate.setText(sdf.format(today.getTime()));
     }
 
     private void setupSave() {
-
         MaterialButton save = findViewById(R.id.btnSaveExpense);
 
         save.setOnClickListener(v -> {
 
-            String name = etName.getText().toString().trim();
-            String amountStr = etAmount.getText().toString().trim();
+            String name = etName.getText() == null ? "" : etName.getText().toString().trim();
+            String amountStr = etAmount.getText() == null ? "" : etAmount.getText().toString().trim();
 
             if (name.isEmpty()) {
                 etName.setError("נדרש שם");
@@ -153,7 +201,15 @@ public class add_expense extends AppCompatActivity {
                 return;
             }
 
-            if (selectedCategory == null) {
+            double amount;
+            try {
+                amount = Double.parseDouble(amountStr);
+            } catch (Exception e) {
+                etAmount.setError("סכום לא תקין");
+                return;
+            }
+
+            if (selectedCategory == null || selectedCategory.trim().isEmpty()) {
                 Toast.makeText(this, "בחר קטגוריה", Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -165,13 +221,21 @@ public class add_expense extends AppCompatActivity {
             expense.setUserId(user.getUid());
             expense.setTitle(name);
             expense.setCategory(selectedCategory);
-            expense.setAmount(Double.parseDouble(amountStr));
+            expense.setAmount(amount);
             expense.setDate(selectedDateMillis);
 
-            DatabaseService.getInstance().newExpense(expense, null);
+            DatabaseService.getInstance().newExpense(expense, new DatabaseService.DatabaseCallback<Void>() {
+                @Override
+                public void onCompleted(Void object) {
+                    Toast.makeText(add_expense.this, "נשמר!", Toast.LENGTH_SHORT).show();
+                    finish();
+                }
 
-            Toast.makeText(this, "נשמר!", Toast.LENGTH_SHORT).show();
-            finish();
+                @Override
+                public void onFailed(Exception e) {
+                    Toast.makeText(add_expense.this, "שגיאה בשמירה", Toast.LENGTH_SHORT).show();
+                }
+            });
         });
     }
 }

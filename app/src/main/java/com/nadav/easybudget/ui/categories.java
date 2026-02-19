@@ -30,7 +30,9 @@ public class categories extends AppCompatActivity implements CategoriesAdapter.L
     private TabLayout tabLayout;
 
     private CategoriesAdapter adapter;
-    private String currentType = "expense"; // ברירת מחדל
+
+    // "expense" / "income"
+    private String currentType = "expense";
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -54,12 +56,15 @@ public class categories extends AppCompatActivity implements CategoriesAdapter.L
 
         fab.setOnClickListener(v -> showAddDialog());
 
+        // ברירת מחדל: הוצאות
+        currentType = "expense";
         load();
     }
 
     private void setupTabs() {
+        tabLayout.removeAllTabs();
 
-        tabLayout.addTab(tabLayout.newTab().setText("הוצאות"));
+        tabLayout.addTab(tabLayout.newTab().setText("הוצאות"), true);
         tabLayout.addTab(tabLayout.newTab().setText("הכנסות"));
 
         tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
@@ -75,7 +80,6 @@ public class categories extends AppCompatActivity implements CategoriesAdapter.L
     }
 
     private void load() {
-
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
 
@@ -88,22 +92,22 @@ public class categories extends AppCompatActivity implements CategoriesAdapter.L
 
                     @Override
                     public void onFailed(Exception e) {
-                        Toast.makeText(categories.this, "שגיאה", Toast.LENGTH_LONG).show();
+                        Toast.makeText(categories.this, "שגיאה בטעינת קטגוריות", Toast.LENGTH_LONG).show();
                     }
                 });
     }
 
     private void showAddDialog() {
-
         EditText et = new EditText(this);
         et.setHint("שם קטגוריה");
         et.setInputType(InputType.TYPE_CLASS_TEXT);
 
+        String title = currentType.equals("income") ? "הוספת קטגוריית הכנסות" : "הוספת קטגוריית הוצאות";
+
         new AlertDialog.Builder(this)
-                .setTitle("הוספת קטגוריה")
+                .setTitle(title)
                 .setView(et)
                 .setPositiveButton("הוסף", (d, w) -> {
-
                     String name = et.getText().toString().trim();
                     if (name.isEmpty()) return;
 
@@ -111,12 +115,22 @@ public class categories extends AppCompatActivity implements CategoriesAdapter.L
                     if (uid == null) return;
 
                     Category c = new Category();
-                    c.setId("");
+                    c.setId(""); // ייוצר id ב-DatabaseService
                     c.setName(name);
-                    c.setType(currentType);
+                    c.setType(currentType); // ✅ נשמר לפי הטאב
 
-                    DatabaseService.getInstance().createOrUpdateCategory(uid, c, null);
-                    load();
+                    DatabaseService.getInstance().createOrUpdateCategory(uid, c,
+                            new DatabaseService.DatabaseCallback<Void>() {
+                                @Override
+                                public void onCompleted(Void object) {
+                                    load();
+                                }
+
+                                @Override
+                                public void onFailed(Exception e) {
+                                    Toast.makeText(categories.this, "שגיאה בהוספה", Toast.LENGTH_LONG).show();
+                                }
+                            });
                 })
                 .setNegativeButton("בטל", null)
                 .show();
@@ -124,18 +138,17 @@ public class categories extends AppCompatActivity implements CategoriesAdapter.L
 
     @Override
     public void onEdit(Category c) {
-        // נשאר זהה — רק אל תשכח type נשמר
+        // אם אתה רוצה עריכה אמיתית: אני אעשה לך dialog שמעדכן את אותו id.
         showAddDialog();
     }
 
     @Override
     public void onDelete(Category c) {
-
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
 
-        DatabaseService.getInstance()
-                .deleteCategory(uid, c, new DatabaseService.DatabaseCallback<Void>() {
+        DatabaseService.getInstance().deleteCategory(uid, c,
+                new DatabaseService.DatabaseCallback<Void>() {
                     @Override
                     public void onCompleted(Void object) {
                         load();
@@ -143,11 +156,8 @@ public class categories extends AppCompatActivity implements CategoriesAdapter.L
 
                     @Override
                     public void onFailed(Exception e) {
-                        Toast.makeText(categories.this,
-                                "שגיאה במחיקה",
-                                Toast.LENGTH_LONG).show();
+                        Toast.makeText(categories.this, "שגיאה במחיקה", Toast.LENGTH_LONG).show();
                     }
                 });
     }
-
 }

@@ -1,48 +1,68 @@
 package com.nadav.easybudget.ui;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.os.Bundle;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-import androidx.work.Data;
-import androidx.work.ExistingPeriodicWorkPolicy;
-import androidx.work.PeriodicWorkRequest;
-import androidx.work.WorkManager;
 
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.firebase.auth.FirebaseAuth;
 import com.nadav.easybudget.R;
-import com.nadav.easybudget.adapters.HomeButtonsAdapter;
-import com.nadav.easybudget.work.SmartAlertWorker;
+import com.nadav.easybudget.model.Expense;
+import com.nadav.easybudget.model.Goal;
+import com.nadav.easybudget.model.User;
+import com.nadav.easybudget.services.DatabaseService;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
+import java.util.Locale;
 
 public class mabat_al extends AppCompatActivity {
 
-    private static final String WORK_NAME = "SMART_ALERTS_WORK";
+    // Period types
+    private static final int PERIOD_WEEK = 0;
+    private static final int PERIOD_MONTH = 1;
+    private static final int PERIOD_ALL = 2;
 
-    private static final String PREFS = "easybudget_settings";
-    private static final String KEY_SMART_ENABLED = "smart_enabled";
-    private static final String KEY_SMART_FREQ_HOURS = "smart_freq_hours";
+    private int currentPeriod = PERIOD_MONTH;
 
-    private static final String KEY_ALERTS      = "alerts";
-    private static final String KEY_MONTHLY     = "monthly";
-    private static final String KEY_INCOMES     = "incomes";
-    private static final String KEY_EXPENSES    = "expenses";
-    private static final String KEY_HISTORY     = "history";
-    private static final String KEY_GOALS       = "goals";
-    private static final String KEY_EXPORT_PDF  = "export_pdf";
-    private static final String KEY_CATEGORIES  = "categories";
-    private static final String KEY_SETTINGS    = "settings";
+    // Header + total
+    private TextView tvBalance;
+    private TextView tvBalanceSubtitle;
+
+    // Greeting
+    private TextView tvGreeting;
+    private TextView tvAvatar;
+    private TextView tvDate;
+
+    // Goal cards mapping (include root id -> card)
+    private final HashMap<Integer, GoalCard> goalCards = new HashMap<>();
+
+    // budget goals by categoryName (Goal.type == "budget")
+    private final HashMap<String, Goal> budgetGoalsByCategory = new HashMap<>();
+
+    // Categories used in UI (MUST match Expense.category strings in your DB)
+    private static final String CAT_GAMES = "משחקים";
+    private static final String CAT_SUPER = "סופר";
+    private static final String CAT_PAYMENTS = "תשלומים";
+    private static final String CAT_STUDY = "לימודים";
+    private static final String CAT_TRANSPORT = "תחבורה";
+    private static final String CAT_FOOD = "אוכל";
+    private static final String CAT_ORDERS = "הזמנות";
+    private static final String CAT_CLOTHES = "בגדים";
+    private static final String CAT_FIXED = "קבוע";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -56,123 +76,386 @@ public class mabat_al extends AppCompatActivity {
             return insets;
         });
 
-        RecyclerView rvHome = findViewById(R.id.rvHome);
+        tvBalance = findViewById(R.id.tvBalance);
+        tvBalanceSubtitle = findViewById(R.id.tvBalanceSubtitle);
 
-        GridLayoutManager gm = new GridLayoutManager(this, 2);
-        rvHome.setLayoutManager(gm);
-        rvHome.setHasFixedSize(true);
+        tvGreeting = findViewById(R.id.tvGreeting);
+        tvAvatar = findViewById(R.id.tvAvatar);
+        tvDate = findViewById(R.id.tvDate);
 
-        HomeButtonsAdapter adapter = new HomeButtonsAdapter(item -> handleHomeClick(item.key));
-        rvHome.setAdapter(adapter);
+        setupHeaderDate();
+        loadUserHeader();
 
-        adapter.setItems(buildHomeButtons());
+        setupSegments();
+        setupBottomNav();
+        bindGoalCards();
 
-        scheduleSmartAlertsWorkerRespectSettings();
+        // Load goals first, then expenses (to show X/Y)
+        loadBudgetGoalsThenRefresh();
     }
 
-    private List<HomeButtonsAdapter.HomeButton> buildHomeButtons() {
-        List<HomeButtonsAdapter.HomeButton> list = new ArrayList<>();
+    // ---------------------------
+    // Header (date + user)
+    // ---------------------------
 
-        // צבעים כמו בתמונה (בערך)
-        int green  = Color.parseColor("#34C759");
-        int blue   = Color.parseColor("#3B82F6");
-        int pink   = Color.parseColor("#EC4899");
-        int orange = Color.parseColor("#F59E0B");
-        int red    = Color.parseColor("#EF4444");
-        int purple = Color.parseColor("#6366F1");
-        int teal   = Color.parseColor("#14B8A6");
-        int gray   = Color.parseColor("#9CA3AF");
-
-        // שים לב: האייקונים כאן הם drawables שתיצור ב-Vector Asset (רשימה למטה)
-        list.add(new HomeButtonsAdapter.HomeButton(KEY_ALERTS,     "התראות",       R.drawable.ic_notifications, green));
-        list.add(new HomeButtonsAdapter.HomeButton(KEY_MONTHLY,    "סיכום תקופתי", R.drawable.ic_bar_chart,    blue));
-
-        list.add(new HomeButtonsAdapter.HomeButton(KEY_INCOMES,    "הכנסות",       R.drawable.ic_payments,     orange));
-        list.add(new HomeButtonsAdapter.HomeButton(KEY_EXPENSES,   "הוצאות",       R.drawable.ic_wallet,       pink));
-
-        list.add(new HomeButtonsAdapter.HomeButton(KEY_HISTORY,    "היסטוריה",     R.drawable.ic_history,      orange));
-        list.add(new HomeButtonsAdapter.HomeButton(KEY_GOALS,      "יעדים",        R.drawable.ic_target,       red));
-
-        list.add(new HomeButtonsAdapter.HomeButton(KEY_EXPORT_PDF, "יצוא לקובץ",   R.drawable.ic_download,     teal));
-        list.add(new HomeButtonsAdapter.HomeButton(KEY_CATEGORIES, "קטגוריות",     R.drawable.ic_category,     purple));
-
-        // שורה אחרונה לבד (כמו בתמונה)
-        list.add(new HomeButtonsAdapter.HomeButton(KEY_SETTINGS,   "הגדרות",       R.drawable.ic_settings,     gray));
-
-        return list;
-    }
-
-    private void handleHomeClick(String key) {
-        Intent i;
-
-        switch (key) {
-            case KEY_EXPENSES:
-                i = new Intent(this, viewexpenses.class);
-                break;
-
-            case KEY_INCOMES:
-                i = new Intent(this, viewincomes.class);
-                break;
-
-            case KEY_MONTHLY:
-                i = new Intent(this, periodsummary.class);
-                break;
-
-            case KEY_GOALS:
-                i = new Intent(this, goals.class);
-                break;
-
-            case KEY_ALERTS:
-                i = new Intent(this, alerts.class);
-                break;
-
-            case KEY_HISTORY:
-                i = new Intent(this, transactions.class);
-                break;
-
-            case KEY_CATEGORIES:
-                i = new Intent(this, categories.class);
-                break;
-
-            case KEY_EXPORT_PDF:
-                i = new Intent(this, pdf.class);
-                break;
-
-            case KEY_SETTINGS:
-                i = new Intent(this, settings.class);
-                break;
-
-            default:
-                return;
+    private void setupHeaderDate() {
+        try {
+            Locale he = new Locale("he", "IL");
+            SimpleDateFormat sdf = new SimpleDateFormat("EEEE, d בMMMM", he);
+            tvDate.setText(sdf.format(System.currentTimeMillis()));
+        } catch (Exception e) {
+            tvDate.setText("");
         }
-
-        startActivity(i);
     }
 
-    private void scheduleSmartAlertsWorkerRespectSettings() {
+    private void loadUserHeader() {
         String uid = FirebaseAuth.getInstance().getUid();
-        if (uid == null) return;
-
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        boolean enabled = prefs.getBoolean(KEY_SMART_ENABLED, true);
-
-        if (!enabled) {
-            WorkManager.getInstance(this).cancelUniqueWork(WORK_NAME);
+        if (uid == null) {
+            tvGreeting.setText("היי 👋");
+            tvAvatar.setText("");
             return;
         }
 
-        int hours = prefs.getInt(KEY_SMART_FREQ_HOURS, 6);
+        DatabaseService.getInstance().getUser(uid, new DatabaseService.DatabaseCallback<User>() {
+            @Override
+            public void onCompleted(User user) {
+                String name = "";
+                try {
+                    name = (user != null && user.getFullName() != null) ? user.getFullName().trim() : "";
+                } catch (Exception ignored) {}
 
-        Data input = new Data.Builder()
-                .putString("userId", uid)
-                .build();
+                if (name.isEmpty()) name = "משתמש";
 
-        PeriodicWorkRequest req =
-                new PeriodicWorkRequest.Builder(SmartAlertWorker.class, hours, TimeUnit.HOURS)
-                        .setInputData(input)
-                        .build();
+                tvGreeting.setText("היי 👋, " + name);
+                tvAvatar.setText(name.substring(0, 1));
+            }
 
-        WorkManager.getInstance(this)
-                .enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, req);
+            @Override
+            public void onFailed(Exception e) {
+                tvGreeting.setText("היי 👋");
+                tvAvatar.setText("");
+            }
+        });
+    }
+
+    // ---------------------------
+    // Segments (week/month/all)
+    // ---------------------------
+
+    private void setupSegments() {
+        MaterialButtonToggleGroup toggle = findViewById(R.id.togglePeriod);
+
+        toggle.check(R.id.btnMonth);
+        currentPeriod = PERIOD_MONTH;
+        updateSubtitleForPeriod();
+
+        toggle.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked) return;
+
+            if (checkedId == R.id.btnWeek) currentPeriod = PERIOD_WEEK;
+            else if (checkedId == R.id.btnMonth) currentPeriod = PERIOD_MONTH;
+            else currentPeriod = PERIOD_ALL;
+
+            updateSubtitleForPeriod();
+            refreshAllFromDb();
+        });
+
+        MaterialButton btnAi = findViewById(R.id.btnAiChat);
+        btnAi.setOnClickListener(v -> {
+            // intentionally empty for now
+        });
+    }
+
+    private void updateSubtitleForPeriod() {
+        if (currentPeriod == PERIOD_WEEK) tvBalanceSubtitle.setText("השבוע");
+        else if (currentPeriod == PERIOD_MONTH) tvBalanceSubtitle.setText("מתחילת החודש");
+        else tvBalanceSubtitle.setText("כל הזמן");
+    }
+
+    // ---------------------------
+    // Bottom nav (your ids)
+    // ---------------------------
+
+    private void setupBottomNav() {
+        BottomNavigationView bottomNav = findViewById(R.id.bottomNav);
+
+        try { bottomNav.setSelectedItemId(R.id.nav_home); } catch (Exception ignored) {}
+
+        bottomNav.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+
+            if (id == R.id.nav_home) return true;
+
+            if (id == R.id.nav_manage) {
+                startActivity(new Intent(mabat_al.this, niol.class));
+                return true;
+            }
+
+            if (id == R.id.nav_categories) {
+                startActivity(new Intent(mabat_al.this, categories.class));
+                return true;
+            }
+
+            if (id == R.id.nav_profile) {
+                startActivity(new Intent(mabat_al.this, settings.class));
+                return true;
+            }
+
+            return false;
+        });
+    }
+
+    // ---------------------------
+    // Goals cards binding
+    // ---------------------------
+
+    private void bindGoalCards() {
+        goalCards.clear();
+
+        goalCards.put(R.id.goalGames,     new GoalCard(R.id.goalGames,     CAT_GAMES,     "משחקים",  android.R.drawable.ic_media_play));
+        goalCards.put(R.id.goalSuper,     new GoalCard(R.id.goalSuper,     CAT_SUPER,     "סופר",    android.R.drawable.ic_menu_agenda));
+        goalCards.put(R.id.goalPayments,  new GoalCard(R.id.goalPayments,  CAT_PAYMENTS,  "תשלומים", android.R.drawable.ic_menu_send));
+        goalCards.put(R.id.goalStudy,     new GoalCard(R.id.goalStudy,     CAT_STUDY,     "לימודים", android.R.drawable.ic_menu_edit));
+        goalCards.put(R.id.goalTransport, new GoalCard(R.id.goalTransport, CAT_TRANSPORT, "תחבורה",  android.R.drawable.ic_menu_compass));
+        goalCards.put(R.id.goalFood,      new GoalCard(R.id.goalFood,      CAT_FOOD,      "אוכל",    android.R.drawable.ic_menu_crop));
+        goalCards.put(R.id.goalOrders,    new GoalCard(R.id.goalOrders,    CAT_ORDERS,    "הזמנות",  android.R.drawable.ic_menu_add));
+        goalCards.put(R.id.goalClothes,   new GoalCard(R.id.goalClothes,   CAT_CLOTHES,   "בגדים",   android.R.drawable.ic_menu_gallery));
+        goalCards.put(R.id.goalFixed,     new GoalCard(R.id.goalFixed,     CAT_FIXED,     "קבוע",    android.R.drawable.ic_lock_lock));
+
+        for (GoalCard card : goalCards.values()) {
+            card.bindViews();
+            card.setTitle(card.displayTitle);
+            card.setValueText("0");
+            card.setProgress(0);
+        }
+    }
+
+    // ---------------------------
+    // Load goals then refresh
+    // ---------------------------
+
+    private void loadBudgetGoalsThenRefresh() {
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (uid == null) return;
+
+        DatabaseService.getInstance().getGoalList(uid, new DatabaseService.DatabaseCallback<List<Goal>>() {
+            @Override
+            public void onCompleted(List<Goal> goals) {
+                budgetGoalsByCategory.clear();
+
+                if (goals != null) {
+                    for (Goal g : goals) {
+                        if (g == null) continue;
+
+                        String type = safeStr(g.getType()).toLowerCase(Locale.ROOT);
+                        if (!type.equals(Goal.TYPE_BUDGET)) continue;
+
+                        String cat = safeStr(g.getCategoryName());
+                        if (cat.isEmpty()) continue;
+
+                        budgetGoalsByCategory.put(cat, g);
+                    }
+                }
+
+                refreshAllFromDb();
+            }
+
+            @Override
+            public void onFailed(Exception e) {
+                budgetGoalsByCategory.clear();
+                refreshAllFromDb();
+            }
+        });
+    }
+
+    // ---------------------------
+    // Refresh page using DB data
+    // ---------------------------
+
+    private void refreshAllFromDb() {
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (uid == null) return;
+
+        long fromMs = getPeriodFromMillis(currentPeriod);
+        long toMs = System.currentTimeMillis();
+
+        DatabaseService.getInstance().getExpenseListBetweenNoIndex(uid, fromMs, toMs,
+                new DatabaseService.DatabaseCallback<List<Expense>>() {
+                    @Override
+                    public void onCompleted(List<Expense> expenses) {
+                        if (expenses == null) expenses = new ArrayList<>();
+
+                        double total = 0.0;
+                        HashMap<String, Double> sumByCat = new HashMap<>();
+
+                        for (Expense ex : expenses) {
+                            if (ex == null) continue;
+
+                            // אם בטעות נשמר date=0 בעבר
+                            long d = ex.getDate();
+                            if (d <= 0) d = System.currentTimeMillis();
+
+                            // ביטחון כפול (למרות שהשאילתה כבר סיננה)
+                            if (d < fromMs || d > toMs) continue;
+
+                            double amount = ex.getAmount();
+                            total += amount;
+
+                            String catKey = normalizeCategory(safeStr(ex.getCategory()));
+
+                            Double prev = sumByCat.get(catKey);
+                            sumByCat.put(catKey, (prev == null ? 0.0 : prev) + amount);
+                        }
+
+                        tvBalance.setText(formatNoDecimals(total));
+
+                        for (GoalCard card : goalCards.values()) {
+                            String cardKey = normalizeCategory(card.categoryKey);
+                            double spent = sumByCat.containsKey(cardKey) ? sumByCat.get(cardKey) : 0.0;
+
+                            Goal goal = budgetGoalsByCategory.get(card.categoryKey);
+                            if (goal != null) {
+                                double target = goal.getTargetAmount();
+                                card.setValueText(formatNoDecimals(spent) + "/" + formatNoDecimals(target));
+
+                                int pct = 0;
+                                if (target > 0) {
+                                    pct = (int) Math.round((spent / target) * 100.0);
+                                    if (pct < 0) pct = 0;
+                                    if (pct > 100) pct = 100;
+                                }
+                                card.setProgress(pct);
+                            } else {
+                                card.setValueText(formatNoDecimals(spent));
+                                card.setProgress(0);
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailed(Exception e) {
+                        tvBalance.setText("0");
+                        for (GoalCard card : goalCards.values()) {
+                            card.setValueText("0");
+                            card.setProgress(0);
+                        }
+                    }
+                });
+    }
+
+    // ---------------------------
+    // Period boundaries
+    // ---------------------------
+
+    private long getPeriodFromMillis(int period) {
+        Calendar cal = Calendar.getInstance();
+
+        if (period == PERIOD_WEEK) {
+            // שבוע ישראלי: ראשון
+            cal.set(Calendar.HOUR_OF_DAY, 0);
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+            cal.set(Calendar.MILLISECOND, 0);
+
+            int dow = cal.get(Calendar.DAY_OF_WEEK); // 1=Sunday ... 7=Saturday
+            int daysFromSunday = (dow - Calendar.SUNDAY + 7) % 7;
+            cal.add(Calendar.DAY_OF_MONTH, -daysFromSunday);
+
+            return cal.getTimeInMillis();
+        }
+
+        if (period == PERIOD_MONTH) {
+            cal.set(Calendar.DAY_OF_MONTH, 1);
+            cal.set(Calendar.HOUR_OF_DAY, 0);
+            cal.set(Calendar.MINUTE, 0);
+            cal.set(Calendar.SECOND, 0);
+            cal.set(Calendar.MILLISECOND, 0);
+            return cal.getTimeInMillis();
+        }
+
+        return 0L; // all time
+    }
+
+    // ---------------------------
+    // Helpers
+    // ---------------------------
+
+    private String safeStr(String s) {
+        return (s == null) ? "" : s.trim();
+    }
+
+    private String formatNoDecimals(double value) {
+        long rounded = Math.round(value);
+        return String.valueOf(rounded);
+    }
+
+    // מנרמל קטגוריה: מסיר סוגריים/אמוג'ים/ריבוי רווחים ומחזיר מפתח אחיד
+    private String normalizeCategory(String s) {
+        s = safeStr(s);
+        if (s.isEmpty()) return "אחר";
+
+        s = s.replaceAll("\\(.*?\\)", "").trim();
+        s = s.replaceAll("[^\\p{L}\\p{N}\\s]", "").trim();
+        s = s.replaceAll("\\s+", " ").trim();
+
+        if (s.contains("משחק")) return "משחקים";
+        if (s.contains("סופר") || s.contains("קניות")) return "סופר";
+        if (s.contains("תשלום")) return "תשלומים";
+        if (s.contains("לימוד") || s.contains("בית ספר") || s.contains("ביהס")) return "לימודים";
+        if (s.contains("תחבור") || s.contains("דלק") || s.contains("אוטובוס") || s.contains("מונית")) return "תחבורה";
+        if (s.contains("אוכל") || s.contains("מסעד") || s.contains("מזון")) return "אוכל";
+        if (s.contains("הזמנ") || s.contains("וולט") || s.contains("משלוח")) return "הזמנות";
+        if (s.contains("בגד") || s.contains("נעל")) return "בגדים";
+        if (s.contains("קבוע") || s.contains("שכירות") || s.contains("חשבונות")) return "קבוע";
+
+        return s;
+    }
+
+    // ---------------------------
+    // GoalCard helper
+    // ---------------------------
+
+    private class GoalCard {
+        final int rootId;
+        final String categoryKey;
+        final String displayTitle;
+        final int iconRes;
+
+        TextView tvTitle;
+        TextView tvValue;
+        CircularProgressIndicator progress;
+
+        GoalCard(int rootId, String categoryKey, String displayTitle, int iconRes) {
+            this.rootId = rootId;
+            this.categoryKey = categoryKey;
+            this.displayTitle = displayTitle;
+            this.iconRes = iconRes;
+        }
+
+        void bindViews() {
+            android.view.View root = findViewById(rootId);
+            if (root == null) return;
+
+            tvTitle = root.findViewById(R.id.goalTitle);
+            tvValue = root.findViewById(R.id.goalValue);
+            progress = root.findViewById(R.id.goalProgress);
+
+            try {
+                android.widget.ImageView iv = root.findViewById(R.id.goalIcon);
+                if (iv != null) iv.setImageResource(iconRes);
+            } catch (Exception ignored) {}
+        }
+
+        void setTitle(@NonNull String title) {
+            if (tvTitle != null) tvTitle.setText(title);
+        }
+
+        void setValueText(@NonNull String text) {
+            if (tvValue != null) tvValue.setText(text);
+        }
+
+        void setProgress(int percent) {
+            if (progress != null) progress.setProgressCompat(percent, true);
+        }
     }
 }

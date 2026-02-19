@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_home"
+        android:title="בית"/>
+
+    <item
+        android:id="@+id/nav_manage"
+        android:icon="@drawable/ic_switch"
+        android:title="ניהול"/>
+
+    <item
+        android:id="@+id/nav_categories"
+        android:icon="@drawable/ic_pie"
+        android:title="קטגוריות"/>
+
+    <item
+        android:id="@+id/nav_profile"
+        android:icon="@drawable/ic_user"
+        android:title="פרופיל"/>
+
+</menu>

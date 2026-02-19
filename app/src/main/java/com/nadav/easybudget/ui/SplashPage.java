@@ -46,7 +46,7 @@ public class SplashPage extends AppCompatActivity {
         // מעבר למסך הראשי אחרי כמה שניות
         int splashDuration = 2500; // 2.5 שניות
         new Handler().postDelayed(() -> {
-            Intent intent = new Intent(SplashPage.this, MainActivity.class);
+            Intent intent = new Intent(SplashPage.this, mabat_al.class);
             startActivity(intent);
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
             finish();
