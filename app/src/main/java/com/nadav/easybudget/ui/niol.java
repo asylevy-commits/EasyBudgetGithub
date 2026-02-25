@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
 import com.nadav.easybudget.R;
 import com.nadav.easybudget.adapters.HomeButtonsAdapter;
 
@@ -19,6 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class niol extends AppCompatActivity {
+
+    private MaterialButton gotomabatalbtn;
 
     private static final String KEY_ALERTS      = "alerts";
     private static final String KEY_MONTHLY     = "monthly";
@@ -40,6 +43,15 @@ public class niol extends AppCompatActivity {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
+        });
+
+        // ✅ כפתור חזרה למבט על
+        gotomabatalbtn = findViewById(R.id.btnBackToMabat);
+        gotomabatalbtn.setOnClickListener(v -> {
+            Intent intent = new Intent(niol.this, mabat_al.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
         });
 
         RecyclerView rvHome = findViewById(R.id.rvHome);
@@ -67,7 +79,6 @@ public class niol extends AppCompatActivity {
         int teal   = Color.parseColor("#14B8A6");
         int gray   = Color.parseColor("#9CA3AF");
 
-        // אותם כפתורים בדיוק כמו במבט על הישן
         list.add(new HomeButtonsAdapter.HomeButton(KEY_ALERTS,     "התראות",       R.drawable.ic_notifications, green));
         list.add(new HomeButtonsAdapter.HomeButton(KEY_MONTHLY,    "סיכום תקופתי", R.drawable.ic_bar_chart,    blue));
 

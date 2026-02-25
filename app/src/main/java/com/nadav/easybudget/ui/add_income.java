@@ -61,7 +61,7 @@ public class add_income extends AppCompatActivity {
 
         DatabaseService.getInstance().getCategoryList(
                 uid,
-                "expense",
+                "income",
                 new DatabaseService.DatabaseCallback<List<Category>>() {
                     @Override
                     public void onCompleted(List<Category> list) {
@@ -93,16 +93,12 @@ public class add_income extends AppCompatActivity {
 
 
     private void addDefaultCategoriesIfMissing() {
-        // ✅ מוסיפים רק אם חסר (כדי לא למחוק קטגוריות קיימות)
-        addIfMissing("אוכל");
-        addIfMissing("סופר");
-        addIfMissing("תחבורה");
-        addIfMissing("בגדים");
-        addIfMissing("משחקים");
-        addIfMissing("תשלומים");
-        addIfMissing("הזמנות");
-        addIfMissing("לימודים");
-        addIfMissing("קבוע");
+        addIfMissing("משכורת");
+        addIfMissing("טיפים");
+        addIfMissing("החזר");
+        addIfMissing("מתנה");
+        addIfMissing("בונוס");
+        addIfMissing("אחר");
     }
 
     private void addIfMissing(String name) {
@@ -225,6 +221,7 @@ public class add_income extends AppCompatActivity {
                 @Override
                 public void onCompleted(Void object) {
                     Toast.makeText(add_income.this, "נשמר!", Toast.LENGTH_SHORT).show();
+                    setResult(RESULT_OK);
                     finish();
                 }
 

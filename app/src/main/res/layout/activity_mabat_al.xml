@@ -55,7 +55,7 @@
                             android:textColor="@color/green_600"/>
                     </LinearLayout>
 
-                    <!-- Greeting + avatar: aligned to right under logo -->
+                    <!-- Greeting + avatar -->
                     <TextView
                         android:id="@+id/tvAvatar"
                         android:layout_width="48dp"
@@ -105,6 +105,36 @@
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="18dp" />
+
+                <!-- FAMILY BUTTON ROW -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="end">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnFamily"
+                        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:text="משפחה"
+                        android:textAllCaps="false"
+                        android:textStyle="bold"
+                        android:textSize="12sp"
+                        android:textColor="@color/indigo_600"
+                        app:strokeColor="@color/indigo_200"
+                        app:strokeWidth="1dp"
+                        app:cornerRadius="999dp"
+                        app:icon="@android:drawable/ic_menu_myplaces"
+                        app:iconTint="@color/indigo_600"
+                        app:iconPadding="6dp"
+                        android:paddingHorizontal="14dp"/>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="12dp" />
 
                 <!-- AI + SEGMENTS -->
                 <LinearLayout
@@ -251,7 +281,7 @@
                 android:paddingTop="14dp"
                 android:paddingBottom="12dp"/>
 
-            <!-- GOALS GRID (perfect 2-column alignment) -->
+            <!-- GOALS GRID -->
             <LinearLayout
                 android:id="@+id/gridGoals"
                 android:layout_width="match_parent"

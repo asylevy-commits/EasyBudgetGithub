@@ -228,6 +228,7 @@ public class add_expense extends AppCompatActivity {
                 @Override
                 public void onCompleted(Void object) {
                     Toast.makeText(add_expense.this, "נשמר!", Toast.LENGTH_SHORT).show();
+                    setResult(RESULT_OK);
                     finish();
                 }
 

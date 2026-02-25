@@ -90,7 +90,7 @@ public class mabat_al extends AppCompatActivity {
         setupBottomNav();
         bindGoalCards();
 
-        // Load goals first, then expenses (to show X/Y)
+        // Load goals first, then expenses
         loadBudgetGoalsThenRefresh();
     }
 
@@ -226,7 +226,7 @@ public class mabat_al extends AppCompatActivity {
             card.bindViews();
             card.setTitle(card.displayTitle);
             card.setValueText("0");
-            card.setProgress(0);
+            card.setRing(1, 0); // max=1 כדי לא להיתקע על 0/0
         }
     }
 
@@ -295,7 +295,7 @@ public class mabat_al extends AppCompatActivity {
                             long d = ex.getDate();
                             if (d <= 0) d = System.currentTimeMillis();
 
-                            // ביטחון כפול (למרות שהשאילתה כבר סיננה)
+                            // ביטחון כפול
                             if (d < fromMs || d > toMs) continue;
 
                             double amount = ex.getAmount();
@@ -309,26 +309,30 @@ public class mabat_al extends AppCompatActivity {
 
                         tvBalance.setText(formatNoDecimals(total));
 
+                        // ✅ "כמו עוגה" לפי סך הוצאות התקופה:
+                        int ringMax = (int) Math.round(total);
+                        if (ringMax <= 0) ringMax = 1;
+
+                        // אם אתה רוצה במקום זה "מקסימום 1000", תחליף ל:
+                        // int ringMax = 1000;
+
                         for (GoalCard card : goalCards.values()) {
                             String cardKey = normalizeCategory(card.categoryKey);
                             double spent = sumByCat.containsKey(cardKey) ? sumByCat.get(cardKey) : 0.0;
+
+                            int spentInt = (int) Math.round(spent);
+                            if (spentInt < 0) spentInt = 0;
 
                             Goal goal = budgetGoalsByCategory.get(card.categoryKey);
                             if (goal != null) {
                                 double target = goal.getTargetAmount();
                                 card.setValueText(formatNoDecimals(spent) + "/" + formatNoDecimals(target));
-
-                                int pct = 0;
-                                if (target > 0) {
-                                    pct = (int) Math.round((spent / target) * 100.0);
-                                    if (pct < 0) pct = 0;
-                                    if (pct > 100) pct = 100;
-                                }
-                                card.setProgress(pct);
                             } else {
                                 card.setValueText(formatNoDecimals(spent));
-                                card.setProgress(0);
                             }
+
+                            // ✅ מילוי טבעת לפי spent מתוך total
+                            card.setRing(ringMax, spentInt);
                         }
                     }
 
@@ -337,7 +341,7 @@ public class mabat_al extends AppCompatActivity {
                         tvBalance.setText("0");
                         for (GoalCard card : goalCards.values()) {
                             card.setValueText("0");
-                            card.setProgress(0);
+                            card.setRing(1, 0);
                         }
                     }
                 });
@@ -454,8 +458,16 @@ public class mabat_al extends AppCompatActivity {
             if (tvValue != null) tvValue.setText(text);
         }
 
-        void setProgress(int percent) {
-            if (progress != null) progress.setProgressCompat(percent, true);
+        // ✅ טבעת לפי ערכים (לא אחוזים)
+        void setRing(int max, int value) {
+            if (progress == null) return;
+
+            if (max <= 0) max = 1;
+            if (value < 0) value = 0;
+            if (value > max) value = max;
+
+            progress.setMax(max);
+            progress.setProgressCompat(value, true);
         }
     }
 }

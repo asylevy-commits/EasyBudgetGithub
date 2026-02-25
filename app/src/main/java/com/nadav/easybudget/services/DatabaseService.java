@@ -556,6 +556,7 @@
                         @Override
                         public void onDataChange(@NonNull DataSnapshot snapshot) {
                             List<Expense> list = new ArrayList<>();
+
                             for (DataSnapshot s : snapshot.getChildren()) {
                                 Expense e = s.getValue(Expense.class);
                                 if (e == null) continue;
@@ -565,7 +566,27 @@
                                     e.setId(s.getKey());
                                 }
 
-                                long d = e.getDate(); // date חייב להיות long
+                                // ✅ קריאה "חזקה" של date (Long / Double / String)
+                                long d = 0L;
+                                Object rawDate = s.child("date").getValue();
+                                if (rawDate instanceof Long) {
+                                    d = (Long) rawDate;
+                                } else if (rawDate instanceof Double) {
+                                    d = ((Double) rawDate).longValue();
+                                } else if (rawDate instanceof String) {
+                                    try { d = Long.parseLong((String) rawDate); } catch (Exception ignored) {}
+                                } else {
+                                    d = e.getDate(); // fallback
+                                }
+
+                                // אם עדיין 0 (דאטה ישנה) — אפשר לבחור:
+                                // 1) לכלול בכל זאת בתקופה (כדי שלא ייעלם מהדשבורד)
+                                // 2) או להצמיד ל"עכשיו" רק לצורך הצגה
+                                if (d <= 0) {
+                                    d = System.currentTimeMillis();
+                                    e.setDate(d);
+                                }
+
                                 if (d >= from && d <= to) list.add(e);
                             }
 
@@ -588,6 +609,7 @@
                         @Override
                         public void onDataChange(@NonNull DataSnapshot snapshot) {
                             List<Income> list = new ArrayList<>();
+
                             for (DataSnapshot s : snapshot.getChildren()) {
                                 Income i = s.getValue(Income.class);
                                 if (i == null) continue;
@@ -596,7 +618,26 @@
                                     i.setId(s.getKey());
                                 }
 
-                                long d = i.getDate();
+                                // ✅ קריאה "חזקה" של date (Long / Double / String)
+                                long d = 0L;
+                                Object rawDate = s.child("date").getValue();
+
+                                if (rawDate instanceof Long) {
+                                    d = (Long) rawDate;
+                                } else if (rawDate instanceof Double) {
+                                    d = ((Double) rawDate).longValue();
+                                } else if (rawDate instanceof String) {
+                                    try { d = Long.parseLong((String) rawDate); } catch (Exception ignored) {}
+                                } else {
+                                    d = i.getDate(); // fallback
+                                }
+
+                                // אם עדיין 0 (דאטה ישנה) — להצמיד ל"עכשיו" כדי שלא ייעלם
+                                if (d <= 0) {
+                                    d = System.currentTimeMillis();
+                                    i.setDate(d);
+                                }
+
                                 if (d >= from && d <= to) list.add(i);
                             }
 
