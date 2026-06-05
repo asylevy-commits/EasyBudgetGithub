@@ -106,7 +106,7 @@ public class Register extends AppCompatActivity {
                 Toast.makeText(Register.this, "Registered successfully!", Toast.LENGTH_LONG).show();
 
                 // Go to home page
-                Intent intent = new Intent(Register.this, mainhomepage.class);
+                Intent intent = new Intent(Register.this, mabat_al.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 startActivity(intent);
             }

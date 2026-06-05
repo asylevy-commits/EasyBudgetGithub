@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/card"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="4dp"
+    android:layout_marginEnd="4dp"
+    android:layout_marginTop="6dp"
+    android:layout_marginBottom="2dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="#E5E7EB"
+    app:strokeWidth="1dp"
+    app:cardBackgroundColor="@android:color/white">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layoutDirection="rtl"
+        android:padding="14dp">
+
+        <!-- Avatar circle -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardAvatar"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="0dp"
+            app:cardBackgroundColor="#EEF2FF"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent">
+            <TextView
+                android:id="@+id/tvMemberAvatar"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:text="?"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#4F46E5"
+                android:fontFamily="@font/heebo"
+                android:gravity="center" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Name -->
+        <TextView
+            android:id="@+id/tvMemberName"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="שם החבר"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:textColor="#1E293B"
+            android:fontFamily="@font/heebo"
+            app:layout_constraintStart_toEndOf="@id/cardAvatar"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/tvMemberRoleBadge"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="4dp" />
+
+        <!-- Role text -->
+        <TextView
+            android:id="@+id/tvMemberRole"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="ילד"
+            android:textSize="12sp"
+            android:textColor="#6B7280"
+            android:fontFamily="@font/heebo"
+            app:layout_constraintStart_toEndOf="@id/cardAvatar"
+            app:layout_constraintTop_toBottomOf="@id/tvMemberName"
+            app:layout_constraintEnd_toStartOf="@id/tvMemberRoleBadge"
+            android:layout_marginStart="12dp"
+            android:layout_marginTop="1dp" />
+
+        <!-- Role badge (top-end) -->
+        <TextView
+            android:id="@+id/tvMemberRoleBadge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ילד"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:textColor="#4F46E5"
+            android:fontFamily="@font/heebo"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="3dp"
+            android:paddingBottom="3dp"
+            android:background="@drawable/bg_badge_child"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Action buttons row (visible only on management screen) -->
+        <LinearLayout
+            android:id="@+id/rowMemberActions"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="10dp"
+            app:layout_constraintTop_toBottomOf="@id/tvMemberRole"
+            app:layout_constraintStart_toEndOf="@id/cardAvatar"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnChangeRole"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:text="שנה תפקיד"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:fontFamily="@font/heebo"
+                android:textColor="#4F46E5"
+                app:cornerRadius="10dp"
+                app:strokeColor="#4F46E5"
+                android:layout_marginEnd="6dp"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRemoveMember"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="34dp"
+                android:layout_weight="1"
+                android:text="הסר"
+                android:textAllCaps="false"
+                android:textSize="12sp"
+                android:fontFamily="@font/heebo"
+                android:textColor="#EF4444"
+                app:cornerRadius="10dp"
+                app:strokeColor="#EF4444"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</com.google.android.material.card.MaterialCardView>

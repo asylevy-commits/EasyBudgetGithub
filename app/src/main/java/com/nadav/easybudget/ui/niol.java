@@ -32,6 +32,7 @@ public class niol extends AppCompatActivity {
     private static final String KEY_EXPORT_PDF  = "export_pdf";
     private static final String KEY_CATEGORIES  = "categories";
     private static final String KEY_SETTINGS    = "settings";
+    private static final String KEY_FAMILY      = "family";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -93,6 +94,9 @@ public class niol extends AppCompatActivity {
 
         list.add(new HomeButtonsAdapter.HomeButton(KEY_SETTINGS,   "הגדרות",       R.drawable.ic_settings,     gray));
 
+        int familyColor = Color.parseColor("#4F46E5");
+        list.add(new HomeButtonsAdapter.HomeButton(KEY_FAMILY,     "מצב משפחה",    R.drawable.ic_user,         familyColor));
+
         return list;
     }
 
@@ -134,6 +138,10 @@ public class niol extends AppCompatActivity {
 
             case KEY_SETTINGS:
                 i = new Intent(this, settings.class);
+                break;
+
+            case KEY_FAMILY:
+                i = new Intent(this, FamilyHomeActivity.class);
                 break;
 
             default:

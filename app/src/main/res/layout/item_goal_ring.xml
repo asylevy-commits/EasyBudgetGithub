@@ -1,42 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="18dp"
-    app:cardElevation="6dp"
-    app:cardUseCompatPadding="true"
+    android:layout_margin="5dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="2dp"
+    app:cardBackgroundColor="@color/white"
+    app:strokeWidth="0dp"
     android:foreground="?attr/selectableItemBackground">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="14dp"
+        android:padding="10dp"
         android:gravity="center_horizontal">
 
+        <!-- Icon kept for Java compatibility but hidden — no visual space taken -->
         <ImageView
             android:id="@+id/goalIcon"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:src="@android:drawable/ic_menu_info_details"
-            android:layout_marginBottom="10dp"/>
+            android:layout_width="1dp"
+            android:layout_height="1dp"
+            android:visibility="gone"/>
 
+        <!-- Ring + value overlay -->
         <FrameLayout
-            android:layout_width="86dp"
-            android:layout_height="86dp"
-            android:layout_gravity="center"
-            android:layout_marginBottom="10dp">
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_gravity="center">
 
             <com.google.android.material.progressindicator.CircularProgressIndicator
                 android:id="@+id/goalProgress"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:layout_gravity="center"
-                app:indicatorSize="86dp"
-                app:trackThickness="10dp"
+                app:indicatorSize="72dp"
+                app:trackThickness="8dp"
                 android:max="1000"
                 android:progress="0"/>
 
@@ -47,8 +48,12 @@
                 android:gravity="center"
                 android:text="0"
                 android:textStyle="bold"
-                android:textSize="18sp"
-                android:textColor="@android:color/black"/>
+                android:textSize="12sp"
+                android:textColor="@color/slate_900"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:paddingHorizontal="4dp"/>
+
         </FrameLayout>
 
         <TextView
@@ -57,11 +62,12 @@
             android:layout_height="wrap_content"
             android:text="כותרת"
             android:textStyle="bold"
-            android:textSize="14sp"
-            android:textColor="@android:color/black"
+            android:textSize="12sp"
+            android:textColor="@color/slate_900"
             android:layout_gravity="center"
-            android:gravity="center"/>
+            android:gravity="center"
+            android:layout_marginTop="8dp"/>
 
     </LinearLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

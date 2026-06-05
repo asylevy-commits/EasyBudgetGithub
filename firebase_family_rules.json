@@ -1,0 +1,106 @@
+{
+  "_comment": "EasyBudget — Firebase Realtime Database Security Rules",
+  "_note": "Paste this into the Firebase Console → Realtime Database → Rules tab.",
+
+  "rules": {
+
+    "users": {
+      "$uid": {
+        ".read":  "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+
+    "expenses": {
+      "$uid": {
+        ".read":  "auth != null && (
+                    $uid === auth.uid ||
+                    (
+                      root.child('users').child(auth.uid).child('familyId').val() !== null &&
+                      root.child('families')
+                         .child(root.child('users').child(auth.uid).child('familyId').val())
+                         .child('members').child(auth.uid).child('role').val() === 'parent'
+                      &&
+                      root.child('families')
+                         .child(root.child('users').child(auth.uid).child('familyId').val())
+                         .child('members').child($uid).exists()
+                    )
+                  )",
+        ".write": "$uid === auth.uid"
+      }
+    },
+
+    "incomes": {
+      "$uid": {
+        ".read":  "auth != null && (
+                    $uid === auth.uid ||
+                    (
+                      root.child('users').child(auth.uid).child('familyId').val() !== null &&
+                      root.child('families')
+                         .child(root.child('users').child(auth.uid).child('familyId').val())
+                         .child('members').child(auth.uid).child('role').val() === 'parent'
+                      &&
+                      root.child('families')
+                         .child(root.child('users').child(auth.uid).child('familyId').val())
+                         .child('members').child($uid).exists()
+                    )
+                  )",
+        ".write": "$uid === auth.uid"
+      }
+    },
+
+    "goals": {
+      "$uid": {
+        ".read":  "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+
+    "categories": {
+      "$uid": {
+        ".read":  "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+
+    "alerts": {
+      "$uid": {
+        ".read":  "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+
+    "user_settings": {
+      "$uid": {
+        ".read":  "$uid === auth.uid",
+        ".write": "$uid === auth.uid"
+      }
+    },
+
+    "families": {
+      "$familyId": {
+        ".read":  "auth != null && data.child('members').child(auth.uid).exists()",
+        ".write": "auth != null && (
+                    !data.exists() ||
+                    data.child('members').child(auth.uid).child('role').val() === 'parent'
+                  )",
+
+        "members": {
+          "$memberUid": {
+            ".read":  "auth != null && root.child('families').child($familyId).child('members').child(auth.uid).exists()",
+            ".write": "auth != null && (
+                        $memberUid === auth.uid ||
+                        root.child('families').child($familyId).child('members').child(auth.uid).child('role').val() === 'parent'
+                      )"
+          }
+        },
+
+        "monthlyBudget": {
+          ".read":  "auth != null && root.child('families').child($familyId).child('members').child(auth.uid).exists()",
+          ".write": "auth != null && root.child('families').child($familyId).child('members').child(auth.uid).child('role').val() === 'parent'",
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        }
+      }
+    }
+  }
+}

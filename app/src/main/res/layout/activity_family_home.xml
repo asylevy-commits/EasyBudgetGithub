@@ -1,0 +1,523 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:background="#F6F7FB"
+    android:fillViewport="true">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp">
+
+        <!-- Header row -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnFamilyBack"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:text="חזרה"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            android:fontFamily="@font/heebo"
+            app:cornerRadius="12dp"
+            app:strokeColor="#E5E7EB"
+            android:textColor="#6B7280"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:id="@+id/tvFamilyHomeTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="מצב משפחה"
+            android:textSize="30sp"
+            android:textStyle="bold"
+            android:textColor="#1E293B"
+            android:fontFamily="@font/heebo"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnFamilyBack"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp" />
+
+        <!-- Progress bar (centered below title) -->
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progressBarFamily"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:indicatorColor="#4F46E5"
+            app:layout_constraintTop_toBottomOf="@id/tvFamilyHomeTitle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="48dp" />
+
+        <!-- ============================================================
+             PANEL 1 — No Family
+             ============================================================ -->
+        <LinearLayout
+            android:id="@+id/panelNoFamily"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:paddingTop="40dp"
+            android:paddingBottom="24dp"
+            app:layout_constraintTop_toBottomOf="@id/tvFamilyHomeTitle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
+
+            <!-- Illustration card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="100dp"
+                android:layout_height="100dp"
+                android:layout_gravity="center"
+                app:cardCornerRadius="50dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="#EEF2FF">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:text="👨‍👩‍👧"
+                    android:textSize="42sp"
+                    android:gravity="center" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="אינך חבר במשפחה"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="#1E293B"
+                android:fontFamily="@font/heebo"
+                android:gravity="center"
+                android:layout_marginTop="20dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="צור משפחה חדשה או הצטרף למשפחה קיימת באמצעות קוד הצטרפות"
+                android:textSize="14sp"
+                android:textColor="#6B7280"
+                android:fontFamily="@font/heebo"
+                android:gravity="center"
+                android:layout_marginTop="8dp"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCreateFamily"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="צור משפחה חדשה"
+                android:textAllCaps="false"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/heebo"
+                android:textColor="@android:color/white"
+                app:icon="@drawable/ic_home"
+                app:iconTint="@android:color/white"
+                app:cornerRadius="14dp"
+                android:backgroundTint="#4F46E5"
+                android:layout_marginTop="28dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnJoinFamily"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="הצטרף למשפחה קיימת"
+                android:textAllCaps="false"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:fontFamily="@font/heebo"
+                android:textColor="#4F46E5"
+                app:icon="@drawable/ic_user"
+                app:iconTint="#4F46E5"
+                app:cornerRadius="14dp"
+                app:strokeColor="#4F46E5"
+                android:layout_marginTop="12dp" />
+
+        </LinearLayout>
+
+        <!-- ============================================================
+             PANEL 2 — Parent View
+             ============================================================ -->
+        <LinearLayout
+            android:id="@+id/panelParentView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/tvFamilyHomeTitle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="16dp">
+
+            <!-- Family info card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#E5E7EB"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@android:color/white">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvFamilyNameParent"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="שם המשפחה"
+                                android:textSize="20sp"
+                                android:textStyle="bold"
+                                android:textColor="#1E293B"
+                                android:fontFamily="@font/heebo" />
+
+                            <TextView
+                                android:id="@+id/tvMemberCount"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="0 חברי משפחה"
+                                android:textSize="13sp"
+                                android:textColor="#6B7280"
+                                android:fontFamily="@font/heebo"
+                                android:layout_marginTop="2dp" />
+                        </LinearLayout>
+
+                        <!-- Role badge -->
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:cardCornerRadius="10dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#EEF2FF">
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="הורה"
+                                android:textSize="12sp"
+                                android:textColor="#4F46E5"
+                                android:fontFamily="@font/heebo"
+                                android:textStyle="bold"
+                                android:paddingStart="10dp"
+                                android:paddingEnd="10dp"
+                                android:paddingTop="4dp"
+                                android:paddingBottom="4dp" />
+                        </com.google.android.material.card.MaterialCardView>
+
+                    </LinearLayout>
+
+                    <!-- Divider -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="#F1F5F9"
+                        android:layout_marginTop="12dp"
+                        android:layout_marginBottom="12dp" />
+
+                    <!-- Join code row -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:id="@+id/tvFamilyCodeLabel"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="קוד הצטרפות:"
+                            android:textSize="13sp"
+                            android:textColor="#6B7280"
+                            android:fontFamily="@font/heebo" />
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            app:cardCornerRadius="10dp"
+                            app:cardElevation="0dp"
+                            app:cardBackgroundColor="#F0FDF4">
+                            <TextView
+                                android:id="@+id/tvFamilyCode"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="XXXXXX"
+                                android:textSize="18sp"
+                                android:textStyle="bold"
+                                android:textColor="#16A34A"
+                                android:fontFamily="monospace"
+                                android:letterSpacing="0.2"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="12dp"
+                                android:paddingTop="6dp"
+                                android:paddingBottom="6dp" />
+                        </com.google.android.material.card.MaterialCardView>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Action buttons row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="12dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnManageFamily"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_weight="1"
+                    android:text="ניהול"
+                    android:textAllCaps="false"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/heebo"
+                    android:textColor="@android:color/white"
+                    app:icon="@drawable/ic_settings"
+                    app:iconTint="@android:color/white"
+                    app:cornerRadius="14dp"
+                    android:backgroundTint="#4F46E5" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFamilyBudget"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_weight="1"
+                    android:text="תקציב"
+                    android:textAllCaps="false"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/heebo"
+                    android:textColor="@android:color/white"
+                    app:icon="@drawable/ic_wallet"
+                    app:iconTint="@android:color/white"
+                    app:cornerRadius="14dp"
+                    android:backgroundTint="#22C55E"
+                    android:layout_marginStart="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnFamilySummary"
+                    android:layout_width="0dp"
+                    android:layout_height="50dp"
+                    android:layout_weight="1"
+                    android:text="סיכום"
+                    android:textAllCaps="false"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/heebo"
+                    android:textColor="@android:color/white"
+                    app:icon="@drawable/ic_bar_chart"
+                    app:iconTint="@android:color/white"
+                    app:cornerRadius="14dp"
+                    android:backgroundTint="#3B82F6"
+                    android:layout_marginStart="8dp" />
+
+            </LinearLayout>
+
+            <!-- Members section header -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="חברי המשפחה"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                android:textColor="#1E293B"
+                android:fontFamily="@font/heebo"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp" />
+
+            <TextView
+                android:id="@+id/tvNoMembersParent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="אין חברים עדיין — שתף את קוד ההצטרפות"
+                android:textSize="14sp"
+                android:textColor="#9CA3AF"
+                android:fontFamily="@font/heebo"
+                android:gravity="center"
+                android:visibility="gone"
+                android:paddingTop="16dp"
+                android:paddingBottom="16dp" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvFamilyMembers"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false" />
+
+            <!-- Leave family (parent panel) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLeaveFamilyParent"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="עזוב משפחה"
+                android:textAllCaps="false"
+                android:textSize="14sp"
+                android:fontFamily="@font/heebo"
+                android:textColor="#EF4444"
+                app:cornerRadius="14dp"
+                app:strokeColor="#EF4444"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="16dp" />
+
+        </LinearLayout>
+
+        <!-- ============================================================
+             PANEL 3 — Child View
+             ============================================================ -->
+        <LinearLayout
+            android:id="@+id/panelChildView"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            app:layout_constraintTop_toBottomOf="@id/tvFamilyHomeTitle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="16dp">
+
+            <!-- Family membership card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="18dp"
+                app:cardElevation="0dp"
+                app:strokeColor="#E5E7EB"
+                app:strokeWidth="1dp"
+                app:cardBackgroundColor="@android:color/white">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp"
+                    android:gravity="center">
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="72dp"
+                        android:layout_height="72dp"
+                        app:cardCornerRadius="36dp"
+                        app:cardElevation="0dp"
+                        app:cardBackgroundColor="#EEF2FF">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:text="👨‍👩‍👧"
+                            android:textSize="30sp"
+                            android:gravity="center" />
+                    </com.google.android.material.card.MaterialCardView>
+
+                    <TextView
+                        android:id="@+id/tvFamilyNameChild"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="שם המשפחה"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:textColor="#1E293B"
+                        android:fontFamily="@font/heebo"
+                        android:layout_marginTop="12dp" />
+
+                    <TextView
+                        android:id="@+id/tvChildRoleLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="התפקיד שלך: ילד"
+                        android:textSize="14sp"
+                        android:textColor="#6B7280"
+                        android:fontFamily="@font/heebo"
+                        android:layout_marginTop="4dp" />
+
+                    <TextView
+                        android:id="@+id/tvChildMemberCount"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text=""
+                        android:textSize="13sp"
+                        android:textColor="#9CA3AF"
+                        android:fontFamily="@font/heebo"
+                        android:layout_marginTop="4dp" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Info box -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="0dp"
+                app:cardBackgroundColor="#FEF3C7"
+                android:layout_marginTop="16dp">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="הנתונים שלך בלבד"
+                        android:textSize="15sp"
+                        android:textStyle="bold"
+                        android:textColor="#92400E"
+                        android:fontFamily="@font/heebo" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="כחבר בתפקיד ילד, אתה רואה רק את ההוצאות וההכנסות שלך. ההורים בלבד יכולים לצפות בנתוני כלל החברים."
+                        android:textSize="13sp"
+                        android:textColor="#78350F"
+                        android:fontFamily="@font/heebo"
+                        android:layout_marginTop="4dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Leave family (child panel) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnLeaveFamilyChild"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="עזוב משפחה"
+                android:textAllCaps="false"
+                android:textSize="14sp"
+                android:fontFamily="@font/heebo"
+                android:textColor="#EF4444"
+                app:cornerRadius="14dp"
+                app:strokeColor="#EF4444"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="16dp" />
+
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

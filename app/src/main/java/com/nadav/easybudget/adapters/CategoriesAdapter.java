@@ -39,7 +39,8 @@ public class CategoriesAdapter extends RecyclerView.Adapter<CategoriesAdapter.VH
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_category_simple, parent, false);
+        View v = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_category_simple, parent, false);
         return new VH(v);
     }
 
@@ -48,29 +49,41 @@ public class CategoriesAdapter extends RecyclerView.Adapter<CategoriesAdapter.VH
         Category c = list.get(position);
         h.tvName.setText(c.getName() == null ? "" : c.getName());
 
+        // Show monthly budget only for expense categories that have one set
+        if ("expense".equals(c.getType()) && c.getBudget() > 0) {
+            h.tvBudget.setText("תקציב חודשי: ₪" + fmtAmount(c.getBudget()));
+            h.tvBudget.setVisibility(View.VISIBLE);
+        } else {
+            h.tvBudget.setVisibility(View.GONE);
+        }
+
         h.btnEdit.setOnClickListener(v -> {
             if (listener != null) listener.onEdit(c);
         });
-
         h.btnDelete.setOnClickListener(v -> {
             if (listener != null) listener.onDelete(c);
         });
     }
 
     @Override
-    public int getItemCount() {
-        return list.size();
-    }
+    public int getItemCount() { return list.size(); }
 
     static class VH extends RecyclerView.ViewHolder {
-        TextView tvName;
+        TextView  tvName, tvBudget;
         ImageView btnEdit, btnDelete;
 
         VH(@NonNull View itemView) {
             super(itemView);
-            tvName = itemView.findViewById(R.id.tvCategoryName);
-            btnEdit = itemView.findViewById(R.id.btnEdit);
-            btnDelete = itemView.findViewById(R.id.btnDelete);
+            tvName   = itemView.findViewById(R.id.tvCategoryName);
+            tvBudget = itemView.findViewById(R.id.tvCategoryBudget);
+            btnEdit  = itemView.findViewById(R.id.btnEdit);
+            btnDelete= itemView.findViewById(R.id.btnDelete);
         }
+    }
+
+    /** Shows integer if no fractional part, otherwise 2 decimal places. */
+    private String fmtAmount(double v) {
+        return (v == (long) v) ? String.valueOf((long) v)
+                               : String.format("%.2f", v);
     }
 }

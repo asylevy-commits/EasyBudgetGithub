@@ -12,6 +12,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.nadav.easybudget.R;
 
 public class SplashPage extends AppCompatActivity {
@@ -28,12 +30,10 @@ public class SplashPage extends AppCompatActivity {
             return insets;
         });
 
-        // הפניות לאלמנטים
         ImageView logo = findViewById(R.id.logoImage);
         TextView appName = findViewById(R.id.appName);
         TextView loadingText = findViewById(R.id.loadingText);
 
-        // אפקט הופעה (fade in)
         logo.setAlpha(0f);
         logo.animate().alpha(1f).setDuration(1500).start();
 
@@ -43,13 +43,23 @@ public class SplashPage extends AppCompatActivity {
         loadingText.setAlpha(0f);
         loadingText.animate().alpha(1f).setDuration(1800).setStartDelay(600).start();
 
-        // מעבר למסך הראשי אחרי כמה שניות
-        int splashDuration = 2500; // 2.5 שניות
         new Handler().postDelayed(() -> {
-            Intent intent = new Intent(SplashPage.this, mabat_al.class);
+            FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+
+            Intent intent;
+            if (currentUser != null) {
+                // User already authenticated — go directly to dashboard
+                intent = new Intent(SplashPage.this, mabat_al.class);
+            } else {
+                // Not logged in — go to login/register choice screen
+                intent = new Intent(SplashPage.this, MainActivity.class);
+            }
+
+            // Clear back stack so pressing Back exits the app, not the splash
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(intent);
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
             finish();
-        }, splashDuration);
+        }, 2500);
     }
 }

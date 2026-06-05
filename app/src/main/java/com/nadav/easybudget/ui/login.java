@@ -133,8 +133,7 @@ public class login extends AppCompatActivity {
 
                     Toast.makeText(login.this, "התחברות הצליחה!", Toast.LENGTH_SHORT).show();
 
-                    // ✅ חשוב: לעבור למסך הנכון (אצלך mainhomepage)
-                    Intent intent = new Intent(login.this, mainhomepage.class);
+                    Intent intent = new Intent(login.this, mabat_al.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
                 });

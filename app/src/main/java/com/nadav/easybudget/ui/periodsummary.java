@@ -668,7 +668,7 @@ public class periodsummary extends AppCompatActivity {
             rows.add(new CategoryTotalsAdapter.CategoryRow(cat, sum, percent));
         }
 
-        Collections.sort(rows, (a, b) -> Double.compare(b.amount, a.amount));
+        Collections.sort(rows, (a, b) -> Double.compare(b.spent, a.spent));
         expenseAdapter.setRows(rows);
     }
 
@@ -690,7 +690,7 @@ public class periodsummary extends AppCompatActivity {
             rows.add(new CategoryTotalsAdapter.CategoryRow(src, sum, percent));
         }
 
-        Collections.sort(rows, (a, b) -> Double.compare(b.amount, a.amount));
+        Collections.sort(rows, (a, b) -> Double.compare(b.spent, a.spent));
         incomeAdapter.setRows(rows);
     }
 

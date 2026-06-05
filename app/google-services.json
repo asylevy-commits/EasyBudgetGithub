@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "80670934411",
+    "firebase_url": "https://easybudget-579c8-default-rtdb.firebaseio.com",
+    "project_id": "easybudget-579c8",
+    "storage_bucket": "easybudget-579c8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:80670934411:android:4f934bffeabdb4143ddb8e",
+        "android_client_info": {
+          "package_name": "com.nadav.easybudget"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCblvj_sV69B4LYnWEUa8ykImD7y5MKnvs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

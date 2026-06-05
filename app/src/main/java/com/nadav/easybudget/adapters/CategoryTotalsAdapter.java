@@ -16,17 +16,39 @@ import java.util.List;
 
 public class CategoryTotalsAdapter extends RecyclerView.Adapter<CategoryTotalsAdapter.VH> {
 
+    // ─── Data model ──────────────────────────────────────────────────────────
+
     public static class CategoryRow {
         public final String category;
-        public final double amount;
-        public final int percent; // 0-100
+        public final double spent;
+        public final double budget;  // 0 = no budget set
+        public final int    percent; // 0-100 (based on budget if set, else % of total)
 
-        public CategoryRow(String category, double amount, int percent) {
+        /**
+         * Alias for {@link #spent} — kept so that existing callers using
+         * {@code r.amount} continue to compile without any changes.
+         */
+        public final double amount;
+
+        public CategoryRow(String category, double spent, double budget, int percent) {
             this.category = category;
-            this.amount = amount;
-            this.percent = percent;
+            this.spent    = spent;
+            this.budget   = budget;
+            this.percent  = percent;
+            this.amount   = spent;   // alias
+        }
+
+        /** Backward-compatible constructor for callers that don't have a budget value. */
+        public CategoryRow(String cat, double sum, int percent) {
+            this.category = cat;
+            this.spent    = sum;
+            this.budget   = 0;
+            this.percent  = percent;
+            this.amount   = sum;     // alias
         }
     }
+
+    // ─── Adapter ─────────────────────────────────────────────────────────────
 
     private final List<CategoryRow> rows = new ArrayList<>();
 
@@ -39,23 +61,37 @@ public class CategoryTotalsAdapter extends RecyclerView.Adapter<CategoryTotalsAd
     @NonNull
     @Override
     public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_category_total, parent, false);
+        View v = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_category_total, parent, false);
         return new VH(v);
     }
 
     @Override
     public void onBindViewHolder(@NonNull VH h, int position) {
         CategoryRow r = rows.get(position);
+
         h.tvCategory.setText(r.category);
-        h.tvAmount.setText("₪" + trim2(r.amount));
+
+        // Amount: "₪spent / ₪budget" when budget is set, otherwise just "₪spent"
+        if (r.budget > 0) {
+            h.tvAmount.setText("₪" + fmt(r.spent) + " / ₪" + fmt(r.budget));
+        } else {
+            h.tvAmount.setText("₪" + fmt(r.spent));
+        }
+
         h.progress.setProgress(r.percent);
         h.tvPercent.setText(r.percent + "%");
+
+        // Red when over budget, blue otherwise
+        boolean overBudget = r.budget > 0 && r.spent > r.budget;
+        h.progress.setIndicatorColor(overBudget ? 0xFFEF4444 : 0xFF3B82F6);
+        h.tvPercent.setTextColor(overBudget ? 0xFFEF4444 : 0xFF6B7280);
     }
 
     @Override
-    public int getItemCount() {
-        return rows.size();
-    }
+    public int getItemCount() { return rows.size(); }
+
+    // ─── ViewHolder ──────────────────────────────────────────────────────────
 
     static class VH extends RecyclerView.ViewHolder {
         TextView tvCategory, tvAmount, tvPercent;
@@ -64,18 +100,17 @@ public class CategoryTotalsAdapter extends RecyclerView.Adapter<CategoryTotalsAd
         VH(@NonNull View itemView) {
             super(itemView);
             tvCategory = itemView.findViewById(R.id.tvCategory);
-            tvAmount = itemView.findViewById(R.id.tvAmount);
-            tvPercent = itemView.findViewById(R.id.tvPercent);
-            progress = itemView.findViewById(R.id.progress);
+            tvAmount   = itemView.findViewById(R.id.tvAmount);
+            tvPercent  = itemView.findViewById(R.id.tvPercent);
+            progress   = itemView.findViewById(R.id.progress);
         }
     }
 
-    private String trim2(double v) {
-        // בלי Locale כדי לא להסתבך, פשוט חתוך 2 ספרות אם צריך
-        String s = String.valueOf(v);
-        int dot = s.indexOf('.');
-        if (dot == -1) return s;
-        int end = Math.min(s.length(), dot + 3);
-        return s.substring(0, end);
+    // ─── Helpers ─────────────────────────────────────────────────────────────
+
+    /** Formats as integer when there is no fractional part. */
+    private String fmt(double v) {
+        return (v == (long) v) ? String.valueOf((long) v)
+                               : String.format("%.0f", v);
     }
 }

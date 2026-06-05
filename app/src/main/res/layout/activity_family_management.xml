@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:background="#F6F7FB">
+
+    <!-- Back button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnManageBack"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_width="wrap_content"
+        android:layout_height="42dp"
+        android:text="חזרה"
+        android:textAllCaps="false"
+        android:textSize="14sp"
+        android:fontFamily="@font/heebo"
+        android:textColor="#6B7280"
+        app:cornerRadius="12dp"
+        app:strokeColor="#E5E7EB"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="20dp"
+        android:layout_marginEnd="20dp" />
+
+    <TextView
+        android:id="@+id/tvManageTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="ניהול משפחה"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#1E293B"
+        android:fontFamily="@font/heebo"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/btnManageBack"
+        android:layout_marginTop="20dp"
+        android:layout_marginStart="20dp"
+        android:layout_marginEnd="8dp" />
+
+    <!-- Family info card -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardManageInfo"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeColor="#E5E7EB"
+        app:strokeWidth="1dp"
+        app:cardBackgroundColor="@android:color/white"
+        app:layout_constraintTop_toBottomOf="@id/tvManageTitle"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/tvManageFamilyName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="שם המשפחה"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:textColor="#1E293B"
+                android:fontFamily="@font/heebo" />
+
+            <TextView
+                android:id="@+id/tvManageFamilyCode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="קוד הצטרפות: XXXXXX"
+                android:textSize="13sp"
+                android:textColor="#4F46E5"
+                android:fontFamily="@font/heebo"
+                android:layout_marginTop="4dp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Members header -->
+    <TextView
+        android:id="@+id/tvManageMembersHeader"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="חברי המשפחה"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        android:textColor="#374151"
+        android:fontFamily="@font/heebo"
+        app:layout_constraintTop_toBottomOf="@id/cardManageInfo"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_marginTop="20dp"
+        android:layout_marginStart="16dp" />
+
+    <!-- Progress -->
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/progressBarManage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:indicatorColor="#4F46E5"
+        app:layout_constraintTop_toBottomOf="@id/tvManageMembersHeader"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="16dp" />
+
+    <!-- Empty state -->
+    <TextView
+        android:id="@+id/tvManageNoMembers"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="אין חברים עדיין"
+        android:textSize="14sp"
+        android:textColor="#9CA3AF"
+        android:fontFamily="@font/heebo"
+        android:gravity="center"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/tvManageMembersHeader"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="32dp" />
+
+    <!-- Members list -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvManageMembers"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="16dp"
+        android:clipToPadding="false"
+        app:layout_constraintTop_toBottomOf="@id/tvManageMembersHeader"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_marginTop="8dp" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -2,33 +2,38 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
     <!-- Background like iOS -->
     <color name="bg_soft">#F9FAFB</color>
+    <color name="bg_soft_slate">#F8FAFC</color>
 
     <!-- Greens -->
     <color name="green_primary">#22C55E</color>
     <color name="green_primary_dark">#16A34A</color>
+    <color name="green_500">#22C55E</color>
+    <color name="green_600">#16A34A</color>
 
     <!-- Secondary mint -->
     <color name="mint_bg">#E9F9EF</color>
 
     <!-- Border (green with alpha) -->
     <color name="green_border_20">#3322C55E</color>
-    <color name="bg_soft_slate">#F8FAFC</color>
 
+    <!-- Greys -->
     <color name="slate_900">#1E293B</color>
-
     <color name="gray_200">#E5E7EB</color>
     <color name="gray_400">#9CA3AF</color>
     <color name="gray_500">#6B7280</color>
 
-    <color name="green_500">#22C55E</color>
-    <color name="green_600">#16A34A</color>
-
+    <!-- Indigo palette -->
     <color name="indigo_50">#EEF2FF</color>
+    <color name="indigo_100">#E0E7FF</color>
     <color name="indigo_200">#C7D2FE</color>
     <color name="indigo_400">#818CF8</color>
     <color name="indigo_600">#4F46E5</color>
     <color name="indigo_700">#4338CA</color>
+
+    <!-- White with 70% opacity — for text on dark cards -->
+    <color name="white_70">#B3FFFFFF</color>
 
 </resources>

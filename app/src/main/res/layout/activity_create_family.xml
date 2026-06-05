@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:layoutDirection="rtl"
+    android:background="#F6F7FB"
+    android:fillViewport="true">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="20dp">
+
+        <!-- Back button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnCreateFamilyBack"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:text="חזרה"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            android:fontFamily="@font/heebo"
+            android:textColor="#6B7280"
+            app:cornerRadius="12dp"
+            app:strokeColor="#E5E7EB"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            android:id="@+id/tvCreateTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="צור משפחה חדשה"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:textColor="#1E293B"
+            android:fontFamily="@font/heebo"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnCreateFamilyBack"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="8dp" />
+
+        <TextView
+            android:id="@+id/tvCreateSubtitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:text="תן שם למשפחה שלך. לאחר היצירה תקבל קוד הצטרפות לשיתוף עם בני המשפחה."
+            android:textSize="14sp"
+            android:textColor="#6B7280"
+            android:fontFamily="@font/heebo"
+            app:layout_constraintTop_toBottomOf="@id/tvCreateTitle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="8dp" />
+
+        <!-- Form card -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardCreateForm"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#E5E7EB"
+            app:strokeWidth="1dp"
+            app:cardBackgroundColor="@android:color/white"
+            app:layout_constraintTop_toBottomOf="@id/tvCreateSubtitle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="20dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="שם המשפחה"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#374151"
+                    android:fontFamily="@font/heebo"
+                    android:layout_marginBottom="6dp" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:boxCornerRadiusBottomEnd="12dp"
+                    app:boxCornerRadiusBottomStart="12dp"
+                    app:boxCornerRadiusTopEnd="12dp"
+                    app:boxCornerRadiusTopStart="12dp"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etFamilyName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="לדוגמה: משפחת לוי"
+                        android:inputType="textPersonName"
+                        android:fontFamily="@font/heebo"
+                        android:textSize="15sp"
+                        android:gravity="end" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCreateFamilySubmit"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="צור משפחה"
+                    android:textAllCaps="false"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/heebo"
+                    android:textColor="@android:color/white"
+                    app:cornerRadius="14dp"
+                    android:backgroundTint="#4F46E5"
+                    android:layout_marginTop="16dp" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Progress -->
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/progressBarCreateFamily"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:indicatorColor="#4F46E5"
+            app:layout_constraintTop_toBottomOf="@id/cardCreateForm"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="20dp" />
+
+        <!-- Success card (shown after creation) -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardCreateSuccess"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="0dp"
+            app:cardBackgroundColor="#F0FDF4"
+            app:strokeColor="#86EFAC"
+            app:strokeWidth="1dp"
+            app:layout_constraintTop_toBottomOf="@id/tvCreateSubtitle"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_marginTop="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="24dp"
+                android:gravity="center">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="✅"
+                    android:textSize="40sp" />
+
+                <TextView
+                    android:id="@+id/tvSuccessFamilyName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="המשפחה נוצרה!"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:textColor="#15803D"
+                    android:fontFamily="@font/heebo"
+                    android:gravity="center"
+                    android:layout_marginTop="12dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="קוד ההצטרפות שלך:"
+                    android:textSize="14sp"
+                    android:textColor="#374151"
+                    android:fontFamily="@font/heebo"
+                    android:gravity="center"
+                    android:layout_marginTop="16dp" />
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:cardCornerRadius="12dp"
+                    app:cardElevation="0dp"
+                    app:cardBackgroundColor="@android:color/white"
+                    android:layout_marginTop="8dp">
+                    <TextView
+                        android:id="@+id/tvSuccessCode"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="XXXXXX"
+                        android:textSize="32sp"
+                        android:textStyle="bold"
+                        android:textColor="#4F46E5"
+                        android:fontFamily="monospace"
+                        android:letterSpacing="0.3"
+                        android:paddingStart="24dp"
+                        android:paddingEnd="24dp"
+                        android:paddingTop="12dp"
+                        android:paddingBottom="12dp" />
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="שתף את הקוד הזה עם בני המשפחה כדי שיוכלו להצטרף"
+                    android:textSize="13sp"
+                    android:textColor="#6B7280"
+                    android:fontFamily="@font/heebo"
+                    android:gravity="center"
+                    android:layout_marginTop="8dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnCreateDone"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:text="סיים"
+                    android:textAllCaps="false"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/heebo"
+                    android:textColor="@android:color/white"
+                    app:cornerRadius="14dp"
+                    android:backgroundTint="#4F46E5"
+                    android:layout_marginTop="20dp" />
+
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

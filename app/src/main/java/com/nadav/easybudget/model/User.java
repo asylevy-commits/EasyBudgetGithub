@@ -13,6 +13,10 @@ public class User {
     private String password;
     private boolean isAdmin;
 
+    // Family Mode fields — null when user is not in any family
+    private String familyId;
+    private String familyRole;   // Family.ROLE_PARENT or Family.ROLE_CHILD
+
     // חובה לפיירבייס
     public User() {}
 
@@ -48,6 +52,18 @@ public class User {
     public boolean isAdmin() { return isAdmin; }
     public void setAdmin(boolean admin) { isAdmin = admin; }
 
+    public String getFamilyId() { return familyId; }
+    public void setFamilyId(String familyId) { this.familyId = familyId; }
+
+    public String getFamilyRole() { return familyRole; }
+    public void setFamilyRole(String familyRole) { this.familyRole = familyRole; }
+
+    /** Returns true if this user is currently a member of a family. */
+    public boolean isInFamily() { return familyId != null && !familyId.isEmpty(); }
+
+    /** Returns true if this user is a parent in their family. */
+    public boolean isFamilyParent() { return Family.ROLE_PARENT.equals(familyRole); }
+
     @Override
     public String toString() {
         return "User{" +
@@ -57,6 +73,8 @@ public class User {
                 ", phone='" + phone + '\'' +
                 ", password='" + password + '\'' +
                 ", isAdmin=" + isAdmin +
+                ", familyId='" + familyId + '\'' +
+                ", familyRole='" + familyRole + '\'' +
                 '}';
     }
 }

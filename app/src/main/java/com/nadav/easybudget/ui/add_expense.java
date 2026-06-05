@@ -224,6 +224,8 @@ public class add_expense extends AppCompatActivity {
             expense.setAmount(amount);
             expense.setDate(selectedDateMillis);
 
+
+
             DatabaseService.getInstance().newExpense(expense, new DatabaseService.DatabaseCallback<Void>() {
                 @Override
                 public void onCompleted(Void object) {

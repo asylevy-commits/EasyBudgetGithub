@@ -38,7 +38,8 @@ public class mainhomepage extends AppCompatActivity {
                 startActivity(new Intent(this, add_income.class)));
 
         btnMabat.setOnClickListener(v ->
-                startActivity(new Intent(this, mabat_al.class)));
+                startActivity(new Intent(this, mabat_al
+                        .class)));
 
         btnBack.setOnClickListener(v ->
                 startActivity(new Intent(this, MainActivity.class)));

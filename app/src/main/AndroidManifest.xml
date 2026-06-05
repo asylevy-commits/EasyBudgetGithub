@@ -29,6 +29,27 @@
             android:name=".ui.niol"
             android:exported="false" />
         <activity
+            android:name=".ui.FamilyHomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.CreateFamilyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.JoinFamilyActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.FamilyManagementActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.FamilyMemberDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.FamilyBudgetActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.FamilySummaryActivity"
+            android:exported="false" />
+        <activity
             android:name=".ui.backup_restore"
             android:exported="false" />
         <activity
